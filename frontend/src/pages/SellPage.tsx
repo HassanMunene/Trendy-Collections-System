@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { toProblem, type ApiProblem } from '../api/client'
 import { api } from '../api/endpoints'
 import type { Customer, PaymentMethod, Roll, Sale, SaleBody, StockItem } from '../api/types'
 import { CustomerPicker } from '../components/CustomerPicker'
 import { Drawer } from '../components/Drawer'
-import { CartIcon, MinusIcon, PlusGlyphIcon, TrashIcon, XMarkIcon } from '../components/icons'
+import { CartIcon, CheckCircleIcon, ChevronRightIcon, MinusIcon, PlusGlyphIcon, TrashIcon, XMarkIcon } from '../components/icons'
 import { RollPicker } from '../components/RollPicker'
 import { useToast } from '../components/toast-context'
 import { Button, EmptyState, ErrorNotice, Field, Input, Loading, Notice, Pill, Swatch, UnitInput } from '../components/ui'
@@ -39,6 +39,7 @@ export function SellPage() {
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [walkInName, setWalkInName] = useState('')
   const [editing, setEditing] = useState<Editing>(null)
+  const [filtering, setFiltering] = useState(false)
   const [pickingCustomer, setPickingCustomer] = useState(false)
   const [pickingRoll, setPickingRoll] = useState(false)
   const [checkout, setCheckout] = useState(false)
@@ -59,6 +60,14 @@ export function SellPage() {
       (p) => (categoryId === null || p.category?.id === categoryId) && words.every((w) => p.name.toLowerCase().includes(w)),
     )
   }, [products.data, categoryId, search])
+
+  // Phone filter sheet: how many products sit in each category, so empty ones are obvious.
+  const categoryCounts = useMemo(() => {
+    const m = new Map<number, number>()
+    for (const p of products.data ?? []) if (p.category) m.set(p.category.id, (m.get(p.category.id) ?? 0) + 1)
+    return m
+  }, [products.data])
+  const categoryName = categoryId === null ? 'All products' : (categories.data?.find((c) => c.id === categoryId)?.name ?? 'All products')
 
   const saveLine = (line: BasketLine) => {
     setBasket((b) => (b.some((l) => l.key === line.key) ? b.map((l) => (l.key === line.key ? line : l)) : [...b, line]))
@@ -85,21 +94,41 @@ export function SellPage() {
           />
         </div>
 
-        <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-          <CategoryChip active={categoryId === null} onClick={() => setCategoryId(null)}>
-            All
-          </CategoryChip>
-          {categories.data?.map((c) => (
-            <CategoryChip key={c.id} active={categoryId === c.id} onClick={() => setCategoryId(c.id)}>
-              {c.name}
-            </CategoryChip>
-          ))}
-          <CategoryChip active={false} onClick={() => setPickingRoll(true)}>
-            Fabric by the metre
-          </CategoryChip>
-        </div>
+        {/* Phones pin one filter control and the search, so long lists stay refinable without a scrolling chip rail. */}
+        <div className="sticky top-[calc(3rem+env(safe-area-inset-top))] z-20 -mx-4 border-b border-line-soft bg-white/95 pt-1 pb-2 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:pt-0 md:pb-3 md:backdrop-blur-none">
+          <div className="flex items-center gap-2 px-4 md:hidden">
+            <button
+              type="button"
+              onClick={() => setFiltering(true)}
+              aria-haspopup="dialog"
+              className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg bg-blush-50 pr-2.5 pl-3 text-left text-[14px] font-semibold text-plum transition select-none active:bg-blush-200"
+            >
+              <span className="truncate">{categoryName}</span>
+              <ChevronRightIcon className="size-4 flex-none rotate-90 text-ink-muted" />
+            </button>
+            <Button variant="secondary" onClick={() => setPickingRoll(true)} className="min-h-11 flex-none">
+              Fabric
+            </Button>
+          </div>
 
-        <Input type="search" placeholder="Search colour or type, e.g. grey blackout" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-3" aria-label="Search products" />
+          <div className="hidden gap-2 pb-1 md:flex md:flex-wrap">
+            <CategoryChip active={categoryId === null} onClick={() => setCategoryId(null)}>
+              All
+            </CategoryChip>
+            {categories.data?.map((c) => (
+              <CategoryChip key={c.id} active={categoryId === c.id} onClick={() => setCategoryId(c.id)}>
+                {c.name}
+              </CategoryChip>
+            ))}
+            <CategoryChip active={false} onClick={() => setPickingRoll(true)}>
+              Fabric by the metre
+            </CategoryChip>
+          </div>
+
+          <div className="mt-2 px-4 md:mt-3 md:px-0">
+            <Input type="search" placeholder="Search colour or type, e.g. grey blackout" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search products" />
+          </div>
+        </div>
 
         {products.error && <ErrorNotice problem={toProblem(products.error)} onRetry={() => products.refetch()} />}
         {products.isLoading && <Loading />}
@@ -118,24 +147,28 @@ export function SellPage() {
                   disabled={out}
                   onClick={() => setEditing({ kind: 'product', product: p })}
                   className={cx(
-                    'flex h-full min-h-24 w-full flex-col gap-1 rounded-xl border bg-white p-3 text-left shadow-card transition active:scale-[0.98]',
-                    out ? 'border-line-soft opacity-50' : 'border-line-soft hover:border-rose',
+                    // A phone tile is a flat blush key, pressed with a finger; the bordered card returns from md.
+                    'flex h-full min-h-28 w-full flex-col gap-1 rounded-xl bg-blush-50 p-3 text-left transition select-none active:bg-blush-200 md:min-h-24 md:border md:border-line-soft md:bg-white md:shadow-card',
+                    out ? 'opacity-45 md:opacity-50' : 'md:hover:border-rose',
                   )}
                 >
-                  <span className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
+                  <span className="flex items-center gap-2 text-[11px] font-semibold text-ink-muted md:text-xs">
                     <Swatch name={p.colour?.name} />
                     <span className="truncate">{p.category?.name}</span>
                   </span>
-                  <span className="line-clamp-2 font-semibold leading-snug text-plum">{[p.colour?.name, p.variant].filter(Boolean).join(' · ') || p.name}</span>
-                  <span className="mt-auto flex items-end justify-between gap-1 text-sm">
+                  <span className="line-clamp-2 text-[14px] font-semibold leading-snug text-plum md:text-base">{[p.colour?.name, p.variant].filter(Boolean).join(' · ') || p.name}</span>
+                  <span className="mt-auto flex items-end justify-between gap-1 text-[13px] md:text-sm">
                     <span className="tabular text-ink">{p.price_cents === null ? '—' : formatKes(p.price_cents)}</span>
-                    <span className={cx('tabular text-xs', out ? 'font-bold text-danger' : 'text-ink-muted')}>{p.tracks_stock ? (out ? 'None left' : `${left} left`) : ''}</span>
+                    <span className={cx('tabular text-[11px] md:text-xs', out ? 'font-bold text-danger' : 'text-ink-muted')}>{p.tracks_stock ? (out ? 'None left' : `${left} left`) : ''}</span>
                   </span>
                 </button>
               </li>
             )
           })}
         </ul>
+        {products.data && products.data.length > 0 && visible.length === 0 && (
+          <p className="py-8 text-center text-sm text-ink-muted">No products match. Try another word or category.</p>
+        )}
       </div>
 
       {/* Laptop: basket stays beside the products. */}
@@ -147,8 +180,8 @@ export function SellPage() {
 
       {/* Phone: basket bar in thumb reach, above the tabs. */}
       {basket.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-line-soft bg-white/95 px-4 py-3 shadow-[0_-4px_18px_#3517231a] backdrop-blur md:bottom-0 lg:hidden">
-          <Button className="w-full justify-between" onClick={() => setCheckout(true)}>
+        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-line-soft bg-white px-4 py-3 md:right-0 md:bottom-0 md:left-[232px] lg:hidden">
+          <Button className="min-h-12 w-full justify-between" onClick={() => setCheckout(true)}>
             <span className="inline-flex items-center gap-2">
               <CartIcon size={20} />
               {basket.length} {basket.length === 1 ? 'item' : 'items'}
@@ -186,6 +219,35 @@ export function SellPage() {
       )}
       {editing?.kind === 'fabric' && (
         <FabricLineEditor roll={editing.roll} line={editing.line?.kind === 'fabric' ? editing.line : undefined} onSave={saveLine} onClose={() => setEditing(null)} />
+      )}
+      {filtering && (
+        <Drawer onClose={() => setFiltering(false)} title="Filter products" description="Pick a category to narrow the grid.">
+          <nav aria-label="Product categories" className="grid gap-1">
+            <FilterOption
+              active={categoryId === null}
+              count={products.data?.length}
+              onClick={() => {
+                setCategoryId(null)
+                setFiltering(false)
+              }}
+            >
+              All products
+            </FilterOption>
+            {categories.data?.map((c) => (
+              <FilterOption
+                key={c.id}
+                active={categoryId === c.id}
+                count={categoryCounts.get(c.id) ?? 0}
+                onClick={() => {
+                  setCategoryId(c.id)
+                  setFiltering(false)
+                }}
+              >
+                {c.name}
+              </FilterOption>
+            ))}
+          </nav>
+        </Drawer>
       )}
       {pickingRoll && (
         <Drawer onClose={() => setPickingRoll(false)} title="Fabric by the metre" description="Pick the roll the fabric is cut from.">
@@ -226,7 +288,7 @@ function CustomerBar({
 }) {
   if (customer) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-rose/40 bg-blush-50 px-4 py-3">
+      <div className="flex items-center gap-3 rounded-xl bg-blush-50 px-3 py-2.5 md:rounded-2xl md:border md:border-rose/40 md:px-4 md:py-3">
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-ink-muted">Customer</p>
           <p className="truncate font-semibold text-plum">
@@ -235,7 +297,7 @@ function CustomerBar({
           </p>
           {customer.owed_cents > 0 && <p className="text-xs font-semibold text-amber-800">Already owes {formatKes(customer.owed_cents)}</p>}
         </div>
-        <button type="button" onClick={onClear} aria-label="Back to walk-in" className="grid size-10 place-items-center rounded-lg text-ink-muted hover:bg-blush-200">
+        <button type="button" onClick={onClear} aria-label="Back to walk-in" className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-muted transition select-none active:bg-blush-200 md:size-10 md:hover:bg-blush-200">
           <XMarkIcon className="size-5" />
         </button>
       </div>
@@ -248,6 +310,37 @@ function CustomerBar({
         Customer…
       </Button>
     </div>
+  )
+}
+
+/** One row in the phone category sheet: a 48px target with its product count and a tick when chosen. */
+function FilterOption({
+  active,
+  count,
+  onClick,
+  children,
+}: {
+  active: boolean
+  count?: number
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cx(
+        'flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] font-semibold transition select-none',
+        active ? 'bg-blush-200 text-plum' : 'text-plum active:bg-blush-100',
+      )}
+    >
+      <span className="truncate">{children}</span>
+      <span className="flex flex-none items-center gap-2">
+        {count !== undefined && <span className="tabular text-xs font-normal text-ink-muted">{count}</span>}
+        {active && <CheckCircleIcon className="size-5 text-rose" />}
+      </span>
+    </button>
   )
 }
 
@@ -289,15 +382,15 @@ function BasketLines({ basket, onEdit, onRemove }: { basket: BasketLine[]; onEdi
   return (
     <ul className="divide-y divide-line-soft">
       {basket.map((l) => (
-        <li key={l.key} className="flex items-center gap-2 py-2">
+        <li key={l.key} className="flex items-center gap-2 py-3 md:py-2">
           <button type="button" onClick={() => onEdit(l)} className="min-w-0 flex-1 text-left">
-            <span className="block truncate font-semibold text-plum">{l.kind === 'product' ? l.product.name : (l.roll.fabric?.display_name ?? l.roll.tag)}</span>
-            <span className="block text-sm text-ink-muted">
+            <span className="block truncate text-[15px] font-semibold text-plum md:text-base">{l.kind === 'product' ? l.product.name : (l.roll.fabric?.display_name ?? l.roll.tag)}</span>
+            <span className="block text-[13px] text-ink-muted md:text-sm">
               {l.kind === 'product' ? quantityLabel(l.quantity, l.product.unit) : `${formatMetres(l.lengthCm)} from roll ${l.roll.tag}`}
             </span>
           </button>
-          <span className="tabular font-semibold">{formatKes(l.amountCents)}</span>
-          <button type="button" onClick={() => onRemove(l.key)} aria-label="Remove" className="grid size-9 place-items-center rounded-lg text-ink-muted hover:bg-blush-100 hover:text-danger">
+          <span className="tabular text-[15px] font-semibold md:text-base">{formatKes(l.amountCents)}</span>
+          <button type="button" onClick={() => onRemove(l.key)} aria-label="Remove" className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-muted transition select-none active:bg-blush-100 active:text-danger md:size-9 md:hover:bg-blush-100 md:hover:text-danger">
             <TrashIcon />
           </button>
         </li>
@@ -377,7 +470,7 @@ function ProductLineEditor({
       title={[product.colour?.name, product.variant].filter(Boolean).join(' · ') || product.name}
       description={`${product.category?.name ?? ''}${product.tracks_stock ? ` · ${quantityLabel(available, product.unit)} available` : ''}`}
       footer={
-        <Button type="submit" form="line-form">
+        <Button type="submit" form="line-form" className="w-full sm:w-auto">
           {line ? 'Update basket' : 'Add to basket'}
         </Button>
       }
@@ -455,7 +548,7 @@ function FabricLineEditor({ roll, line, onSave, onClose }: { roll: Roll; line?: 
       title={roll.fabric?.display_name ?? `Roll ${roll.tag}`}
       description={`Roll ${roll.tag} · ${formatMetres(roll.balance_cm)} left`}
       footer={
-        <Button type="submit" form="fabric-line-form">
+        <Button type="submit" form="fabric-line-form" className="w-full sm:w-auto">
           {line ? 'Update basket' : 'Add to basket'}
         </Button>
       }
@@ -588,7 +681,7 @@ function CheckoutDrawer({
         <BasketLines basket={basket} onEdit={onEdit} onRemove={onRemove} />
         <div className="flex items-baseline justify-between border-t border-line-soft pt-3">
           <span className="font-semibold text-ink-muted">Total</span>
-          <span className="tabular font-display text-3xl text-plum">{formatKes(total)}</span>
+          <span className="tabular text-[28px] leading-tight font-semibold md:font-display md:text-3xl md:font-normal">{formatKes(total)}</span>
         </div>
 
         {total > 0 && (
@@ -596,8 +689,10 @@ function CheckoutDrawer({
             {payments.map((p, i) => {
               const method = PAYMENT_METHODS.find((m) => m.key === p.method)!
               return (
-                <fieldset key={i} className="grid gap-3 rounded-2xl border border-line-soft p-3">
-                  <legend className="px-1 text-sm font-semibold text-plum-700">{split ? `Payment ${i + 1}` : 'Paid by'}</legend>
+                <fieldset key={i} className="grid gap-3 md:rounded-2xl md:border md:border-line-soft md:p-3">
+                  <legend className="text-[11px] font-semibold tracking-[0.08em] text-ink-muted uppercase md:px-1 md:text-sm md:tracking-normal md:normal-case md:text-plum-700">
+                    {split ? `Payment ${i + 1}` : 'Paid by'}
+                  </legend>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {PAYMENT_METHODS.map((m) => (
                       <button
@@ -609,8 +704,8 @@ function CheckoutDrawer({
                           if (m.key === 'account' && !customer) onPickCustomer()
                         }}
                         className={cx(
-                          'min-h-14 rounded-xl border px-2 py-2 text-center transition',
-                          p.method === m.key ? 'border-rose bg-rose text-white' : 'border-line bg-white text-plum hover:bg-blush-100',
+                          'min-h-14 rounded-xl border px-2 py-2 text-center transition select-none active:brightness-95',
+                          p.method === m.key ? 'border-rose bg-rose text-white' : 'border-line-soft bg-white text-plum md:hover:bg-blush-100',
                         )}
                       >
                         <span className="block font-bold">{m.label}</span>
@@ -701,24 +796,28 @@ function ReceiptDrawer({ sale, onClose }: { sale: Sale; onClose: () => void }) {
       onClose={onClose}
       title={`Sale ${sale.number}`}
       description={sale.customer ? sale.customer.name : sale.customer_name || 'Walk-in customer'}
-      footer={<Button onClick={onClose}>Next customer</Button>}
+      footer={
+        <Button onClick={onClose} className="w-full sm:w-auto">
+          Next customer
+        </Button>
+      }
     >
       <div className="grid gap-4">
         <Pill tone="success">Recorded</Pill>
         <ul className="divide-y divide-line-soft">
           {sale.lines?.map((l) => (
-            <li key={l.id} className="flex justify-between gap-3 py-2">
+            <li key={l.id} className="flex justify-between gap-3 py-3 md:py-2">
               <span className="min-w-0">
-                <span className="block font-semibold text-plum">{l.description}</span>
-                <span className="text-sm text-ink-muted">{l.kind === 'fabric' ? formatMetres(l.length_cm) : quantityLabel(l.quantity ?? 0, l.unit)}</span>
+                <span className="block text-[15px] font-semibold text-plum md:text-base">{l.description}</span>
+                <span className="text-[13px] text-ink-muted md:text-sm">{l.kind === 'fabric' ? formatMetres(l.length_cm) : quantityLabel(l.quantity ?? 0, l.unit)}</span>
               </span>
-              <span className="tabular font-semibold">{formatKes(l.total_cents)}</span>
+              <span className="tabular text-[15px] font-semibold md:text-base">{formatKes(l.total_cents)}</span>
             </li>
           ))}
         </ul>
         <div className="flex items-baseline justify-between border-t border-line-soft pt-3">
           <span className="font-semibold text-ink-muted">Total</span>
-          <span className="tabular font-display text-3xl text-plum">{formatKes(sale.total_cents)}</span>
+          <span className="tabular text-[28px] leading-tight font-semibold md:font-display md:text-3xl md:font-normal">{formatKes(sale.total_cents)}</span>
         </div>
         <ul className="text-sm">
           {sale.payments?.map((p) => (

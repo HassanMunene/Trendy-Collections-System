@@ -30,7 +30,7 @@ export function CustomerPicker({ onPick, onClose }: { onPick: (c: Customer) => v
       title="Choose customer"
       description="Regulars and shops in the building. Walk-ins do not need one."
       footer={
-        <Button variant="secondary" onClick={() => setAdding(true)}>
+        <Button variant="secondary" onClick={() => setAdding(true)} className="w-full sm:w-auto">
           + New customer
         </Button>
       }
@@ -47,10 +47,10 @@ export function CustomerPicker({ onPick, onClose }: { onPick: (c: Customer) => v
             </Button>
           </div>
         )}
-        <ul className="divide-y divide-line-soft rounded-xl border border-line-soft">
+        <ul className="divide-y divide-line-soft md:rounded-xl md:border md:border-line-soft">
           {customers.data?.map((c) => (
             <li key={c.id}>
-              <button type="button" onClick={() => onPick(c)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-blush-50">
+              <button type="button" onClick={() => onPick(c)} className="flex min-h-14 w-full items-center gap-3 px-1 py-2 text-left transition select-none active:bg-blush-50 md:px-3 md:hover:bg-blush-50">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold text-plum">{c.name}</span>
                   <span className="block truncate text-xs text-ink-muted">{[c.stall, formatPhone(c.phone)].filter(Boolean).join(' · ') || ' '}</span>

@@ -78,7 +78,13 @@ export function Modal({
       >
         <header className="flex items-start justify-between gap-4 border-b border-line-soft px-4 py-4 sm:px-5">
           <div className="min-w-0">
-            <h2 id={titleId} className={cx('font-display text-2xl leading-tight', tone === 'danger' ? 'text-danger' : 'text-plum')}>
+            <h2
+              id={titleId}
+              className={cx(
+                'text-lg leading-tight font-semibold md:font-display md:text-2xl md:font-normal',
+                tone === 'danger' ? 'text-danger' : 'text-plum',
+              )}
+            >
               {title}
             </h2>
             {description && (

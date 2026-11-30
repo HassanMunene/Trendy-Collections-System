@@ -2,6 +2,7 @@ import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, t
 import { Link } from 'react-router'
 import type { ApiProblem } from '../api/client'
 import { cx } from '../lib/cx'
+import { useOnline } from '../pwa/useOnline'
 import { EyeIcon, EyeOffIcon } from './icons'
 
 
@@ -22,10 +23,13 @@ export function Button({
   disabled,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; busy?: boolean }) {
+  // Every form's submit button: nothing can be posted without a connection.
+  const offlineSubmit = !useOnline() && rest.type === 'submit'
   return (
     <button
       {...rest}
-      disabled={disabled || busy}
+      disabled={disabled || busy || offlineSubmit}
+      title={offlineSubmit ? "You're offline" : rest.title}
       className={cx(
         'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-55',
         buttonStyles[variant],

@@ -6,7 +6,7 @@ import { http, toProblem } from './api/client'
 import type { Permissions } from './api/types'
 import { ME_KEY, useMe } from './auth/useMe'
 import { AppShell } from './components/AppShell'
-import { ErrorNotice, Loading } from './components/ui'
+import { ErrorNotice, Loading, Notice } from './components/ui'
 import { AccountPage } from './pages/AccountPage'
 import { ApprovalsPage } from './pages/ApprovalsPage'
 import { AuditPage } from './pages/AuditPage'
@@ -31,9 +31,20 @@ import { SuppliersPage } from './pages/SuppliersPage'
 
 /** Signed-in area. Sends guests to /login and temporary-password users to set their own. */
 function RequireAuth({ children }: { children: ReactNode }) {
-    const { data: me, isLoading, error, refetch } = useMe()
+    const { data: me, isLoading, isPaused, error, refetch } = useMe()
     const location = useLocation()
     if (isLoading) return <Loading label="Opening Trendy…" />
+    // Offline before we know who's signed in: say so, rather than wrongly showing the login page.
+    // React Query resumes the paused request by itself when the connection returns.
+    if (isPaused && me === undefined)
+        return (
+            <div className="mx-auto max-w-md p-6">
+                <Notice tone="warn">
+                    <p className="font-semibold">You're offline.</p>
+                    <p>Trendy needs the internet to open. It will carry on by itself as soon as the connection is back.</p>
+                </Notice>
+            </div>
+        )
     if (error)
         return (
             <div className="mx-auto max-w-md p-6">

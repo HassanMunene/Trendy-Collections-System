@@ -74,7 +74,7 @@ export function RollsPage() {
           </Button>
         </div>
       )}
-      <div className="sticky top-14 z-20 -mx-4 mb-4 border-b border-line-soft bg-blush-100/95 px-4 pt-1 pb-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:bg-white sm:p-3 md:top-0">
+      <div className="sticky top-12 z-20 -mx-4 mb-4 border-b border-line-soft bg-white/95 px-4 pt-1 pb-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:p-3 md:top-0 md:bg-white">
         <label className="relative block">
           <span className="sr-only">Search rolls</span>
           <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-muted">

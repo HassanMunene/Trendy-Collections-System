@@ -27,10 +27,10 @@ export function RollPicker({ onPick }: { onPick: (roll: Roll) => void }) {
       {rolls.error && <ErrorNotice problem={toProblem(rolls.error)} onRetry={() => rolls.refetch()} />}
       {rolls.isLoading && <Loading />}
       {rolls.data && rolls.data.data.length === 0 && <p className="py-6 text-center text-sm text-ink-muted">No roll in stock matches.</p>}
-      <ul className="divide-y divide-line-soft rounded-xl border border-line-soft">
+      <ul className="divide-y divide-line-soft md:rounded-xl md:border md:border-line-soft">
         {rolls.data?.data.map((roll) => (
           <li key={roll.id}>
-            <button type="button" onClick={() => onPick(roll)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-blush-50">
+            <button type="button" onClick={() => onPick(roll)} className="flex min-h-14 w-full items-center gap-3 px-1 py-2 text-left transition select-none active:bg-blush-50 md:px-3 md:hover:bg-blush-50">
               <Swatch name={roll.fabric?.colour?.name} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-plum">{roll.fabric?.display_name ?? roll.tag}</span>

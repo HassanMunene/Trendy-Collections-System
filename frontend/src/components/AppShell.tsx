@@ -86,6 +86,9 @@ export function AppShell() {
     const moreItems = phoneCandidates.length <= 5 ? [] : phoneCandidates.slice(4)
     const moreActive = moreItems.some((i) => pathname === i.to || pathname.startsWith(i.to + '/'))
 
+    // Home prints its own greeting as the page title, so the bar shows only the brand and avatar there on phones.
+    const isHome = pathname === '/'
+
     // Header title: the longest nav path that matches the current location (so /rolls/123 -> "Rolls & stock").
     const pageTitle =
         items
@@ -158,12 +161,15 @@ export function AppShell() {
                 {/* Top bar: page title + primary action on every breakpoint; brand mark and avatar on phones only */}
                 <header className="sticky top-0 z-30 border-b border-line-soft bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
                     <OfflineBanner />
-                    <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-3 px-4 sm:px-6 md:h-16 md:px-8">
-                        <Link to="/" aria-label="Home" className={cx('shrink-0 rounded-xl md:hidden', focusRing)}>
-                            <BrandMark />
+                    <div className="mx-auto flex h-12 w-full max-w-7xl items-center gap-2 px-3 sm:px-6 md:h-16 md:gap-3 md:px-8">
+                        <Link to="/" aria-label="Home" className={cx('shrink-0 rounded-lg md:hidden', focusRing)}>
+                            <BrandMark className="size-8 rounded-lg" />
                         </Link>
+                        {isHome && <span className="flex-1 md:hidden" />}
 
-                        <h1 className="min-w-0 flex-1 truncate font-display text-lg text-plum md:text-xl">{pageTitle}</h1>
+                        <h1 className={cx('min-w-0 flex-1 truncate text-[17px] font-semibold tracking-tight text-plum md:font-display md:text-xl md:font-normal', isHome && 'max-md:hidden')}>
+                            {pageTitle}
+                        </h1>
 
                         {canReceive && (
                             <button
@@ -171,7 +177,7 @@ export function AppShell() {
                                 onClick={openReceive}
                                 aria-label="Receive stock"
                                 className={cx(
-                                    'inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full bg-rose text-sm font-bold text-white shadow-sm transition hover:brightness-110 active:scale-95 md:size-auto md:min-h-10 md:rounded-lg md:px-4',
+                                    'inline-flex size-10 shrink-0 items-center justify-center gap-2 rounded-full bg-rose text-sm font-bold text-white transition hover:brightness-110 active:scale-95 active:brightness-95 md:size-auto md:min-h-10 md:rounded-lg md:px-4 md:shadow-sm',
                                     focusRing,
                                 )}
                             >
@@ -186,9 +192,9 @@ export function AppShell() {
                             aria-label="Account menu"
                             aria-haspopup="dialog"
                             aria-expanded={userMenuOpen}
-                            className={cx('-mr-1 grid size-11 shrink-0 place-items-center rounded-full transition hover:opacity-90 md:hidden', focusRing)}
+                            className={cx('-mr-1.5 grid size-10 shrink-0 place-items-center rounded-full transition active:opacity-80 md:hidden', focusRing)}
                         >
-                            <Avatar name={me.name} url={me.avatar_url} size="md" eager className="ring-line-soft" />
+                            <Avatar name={me.name} url={me.avatar_url} size="sm" eager className="ring-line-soft" />
                         </button>
                     </div>
                 </header>
@@ -201,7 +207,7 @@ export function AppShell() {
             {/* Phone bottom tabs, within thumb reach */}
             <nav
                 aria-label="Main"
-                className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line-soft bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_#3517230f] md:hidden"
+                className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line-soft bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
                 style={{ gridTemplateColumns: `repeat(${mobileItems.length + (moreItems.length > 0 ? 1 : 0)}, minmax(0, 1fr))` }}
             >
                 {mobileItems.map((item) => (
@@ -211,7 +217,7 @@ export function AppShell() {
                         end={item.end}
                         className={({ isActive }) =>
                             cx(
-                                'flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-bold',
+                                'flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition active:bg-blush-100',
                                 isActive ? 'text-rose' : 'text-ink-muted',
                                 focusRing,
                             )
@@ -226,7 +232,7 @@ export function AppShell() {
                         type="button"
                         onClick={() => setMoreOpen(true)}
                         aria-haspopup="dialog"
-                        className={cx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-bold', moreActive ? 'text-rose' : 'text-ink-muted', focusRing)}
+                        className={cx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition active:bg-blush-100', moreActive ? 'text-rose' : 'text-ink-muted', focusRing)}
                     >
                         <DotsIcon />
                         More

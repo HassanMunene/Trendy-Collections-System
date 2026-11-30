@@ -31,7 +31,7 @@ export function Button({
       disabled={disabled || busy || offlineSubmit}
       title={offlineSubmit ? "You're offline" : rest.title}
       className={cx(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-55',
+        'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition select-none active:brightness-95 disabled:cursor-not-allowed disabled:opacity-55',
         buttonStyles[variant],
         className,
       )}
@@ -140,10 +140,15 @@ export function UnitInput({ unit, unitFirst = false, ...rest }: InputHTMLAttribu
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: string; action?: ReactNode }) {
   return (
-    <section className={cx('rounded-2xl border border-line-soft bg-white p-4 shadow-card sm:p-5', className)}>
+    // On phones a card is just a section on the white page: no box, no shadow, flush with the gutter.
+    <section className={cx('bg-transparent md:rounded-2xl md:border md:border-line-soft md:bg-white md:p-5 md:shadow-card', className)}>
       {(title || action) && (
-        <div className="mb-3 flex items-center justify-between gap-3">
-          {title && <h2 className="font-display text-xl text-plum">{title}</h2>}
+        <div className="mb-2.5 flex items-center justify-between gap-3 md:mb-3">
+          {title && (
+            <h2 className="text-[13px] font-semibold tracking-[0.08em] text-ink-muted uppercase md:font-display md:text-xl md:font-normal md:tracking-normal md:text-plum md:normal-case">
+              {title}
+            </h2>
+          )}
           {action}
         </div>
       )}
@@ -154,15 +159,15 @@ export function Card({ children, className, title, action }: { children: ReactNo
 
 export function PageHeader({ title, subtitle, back, action }: { title: string; subtitle?: ReactNode; back?: { to: string; label: string }; action?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-3 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between sm:pt-7 sm:pb-5">
+    <header className="flex flex-col gap-3 pt-4 pb-3 sm:flex-row sm:items-end sm:justify-between md:pt-7 md:pb-5">
       <div className="min-w-0">
         {back && (
-          <Link to={back.to} className="mb-2 inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-rose-dark">
+          <Link to={back.to} className="mb-1 inline-flex min-h-8 items-center gap-1 text-[13px] font-semibold text-rose-dark md:mb-2 md:text-sm">
             ← {back.label}
           </Link>
         )}
-        <h1 className="font-display text-3xl leading-tight tracking-tight text-plum sm:text-4xl">{title}</h1>
-        {subtitle && <div className="mt-1.5 text-ink-muted">{subtitle}</div>}
+        <h1 className="text-[20px] leading-tight font-semibold tracking-tight text-plum md:font-display md:text-4xl md:font-normal">{title}</h1>
+        {subtitle && <div className="mt-1 text-[13px] leading-relaxed text-ink-muted md:mt-1.5 md:text-base">{subtitle}</div>}
       </div>
       {action && <div className="flex flex-wrap gap-2">{action}</div>}
     </header>

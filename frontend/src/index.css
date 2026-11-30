@@ -27,12 +27,21 @@
   --shadow-card: 0 2px 12px #36172309;
 }
 
+/* Phones use the system sans and a plain white canvas; the editorial serif and blush page
+   are desktop treatments. This is the "native-flat" mobile layer. */
+@media (max-width: 767.98px) {
+  :root {
+    --font-display: var(--font-sans);
+  }
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply min-w-80 bg-blush-100 font-sans text-ink antialiased;
+    @apply min-w-80 bg-white font-sans text-ink antialiased md:bg-blush-100;
   }
   :focus-visible {
     outline: 3px solid #e9a5be;
@@ -60,6 +69,13 @@
   from {
     opacity: 0;
     transform: translateY(0.75rem) scale(0.98);
+  }
+}
+
+/* Bottom sheets: the whole panel rises from below the screen. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
   }
 }
 

@@ -1,5 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#43253a"/>
-  <path d="M136 120h240v56h-92v216h-56V176h-92z" fill="#f5dbe6"/>
-  <path d="M120 404c40-20 80-20 120 0s80 20 120 0 56-14 32-6" stroke="#d7799e" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <!-- Trendy Collections app icon: "Draped T". The curtain rod is the T's crossbar, the tied-back drape its stem. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a2e4c"/>
+      <stop offset="1" stop-color="#b4507c"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed square: the phone rounds the corners itself. -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 262) scale(1.15) translate(-256 -262)">
+    <rect x="150" y="142" width="212" height="22" rx="11" fill="#f6e3ea"/>
+    <circle cx="146" cy="153" r="19" fill="#f2b6cc"/>
+    <circle cx="366" cy="153" r="19" fill="#f2b6cc"/>
+    <path d="M216 164H296C294 214 282 258 272 288C286 318 302 346 308 374Q295 386 282 375Q269 387 256 375Q243 387 230 375Q217 386 204 374C210 346 226 318 240 288C230 258 218 214 216 164Z" fill="#f6e3ea"/>
+    <g stroke="#c9a3b3" stroke-width="5" fill="none" stroke-linecap="round">
+      <path d="M238 170C241 214 247 256 252 282"/>
+      <path d="M274 170C271 214 265 256 260 282"/>
+      <path d="M250 300C245 330 236 352 230 370"/>
+      <path d="M262 300C267 330 276 352 282 370"/>
+    </g>
+    <rect x="234" y="280" width="44" height="18" rx="9" fill="#f2b6cc"/>
+  </g>
 </svg>

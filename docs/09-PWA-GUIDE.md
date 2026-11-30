@@ -46,12 +46,12 @@ Work through one phase at a time. Tick the boxes as you go and add notes in the
 ### Phase 0 — Manifest polish
 The manifest and icons already exist. A few improvements remain.
 
-- [ ] Create `frontend/public/icon-maskable-512.png`: the logo inside the central ~80% "safe zone"
+- [x] Create `frontend/public/icon-maskable-512.png`: the logo inside the central ~80% "safe zone"
       with solid background colour all the way to the edges. Android crops maskable icons to circles
       or squircles, and the current one reuses `icon-512.png`, so its edges will be cut off.
       Check it at https://maskable.app.
-- [ ] Point the `"purpose": "maskable"` entry in the manifest at the new file.
-- [ ] Add `"id": "/"` to the manifest, which gives the app a stable identity.
+- [x] Point the `"purpose": "maskable"` entry in the manifest at the new file.
+- [x] Add `"id": "/"` to the manifest, which gives the app a stable identity.
 - [ ] *(Optional)* Add `"shortcuts"` (long-press the icon to jump to Sell / Stock).
 
 **Check it:** run `npm run build && npm run preview` in Chrome, then DevTools → **Application → Manifest**.
@@ -249,3 +249,4 @@ Goal: production serves the PWA files correctly over HTTPS.
 |---|---|---|
 | 2026-11-30 | — | Guide written. Manifest, icons and meta tags already in place. |
 | 2026-11-30 | 6 | HTTPS already in place on the deployed server; only the env check and nginx headers remain. |
+| 2026-11-30 | 0 | New "Draped T" icon (curtain rod = T crossbar, plum→rose gradient). icon.svg, 192/512 PNGs, maskable 512 (drawing scaled to fit the safe zone), 180px apple-touch-icon; manifest gets `id` and the maskable entry. |

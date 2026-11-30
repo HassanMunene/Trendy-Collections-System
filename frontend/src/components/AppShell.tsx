@@ -273,24 +273,15 @@ export function AppShell() {
     )
 }
 
-export function BrandMark({ light = false, className }: { light?: boolean; className?: string }) {
-    return (
-        <span
-            className={cx(
-                'grid size-9 place-items-center rounded-xl font-display text-xl font-bold',
-                light ? 'bg-blush-300 text-plum' : 'bg-plum text-white',
-                className,
-            )}
-        >
-            T
-        </span>
-    )
+/** The app icon (the "Draped T"), so the header, login page, browser tab and home screen all match. */
+export function BrandMark({ className }: { className?: string }) {
+    return <img src="/icon.svg" alt="" width={36} height={36} className={cx('size-9 rounded-xl', className)} />
 }
 
 export function Brand({ light = false }: { light?: boolean }) {
     return (
         <div className="flex items-center gap-2.5 px-1">
-            <BrandMark light={light} />
+            <BrandMark />
             <div className="leading-tight">
                 <p className={cx('font-display text-lg', light ? 'text-white' : 'text-plum')}>Trendy Collections</p>
                 {light && <p className="text-[10px] font-bold tracking-[0.14em] text-blush-300 uppercase">Shop system</p>}

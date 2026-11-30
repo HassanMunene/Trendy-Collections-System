@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-route
 import { useIdleLogout } from '../auth/useIdleLogout'
 import { useLivePermissions } from '../auth/useLivePermissions'
 import { useCan, useCurrentUser } from '../auth/useMe'
+import { OfflineBanner } from '../pwa/OfflineBanner'
 import { Avatar } from './Avatar'
 import { AuditIcon, BookIcon, BoxIcon, CartIcon, ChartIcon, ClipboardIcon, DotsIcon, HandoverIcon, HomeIcon, NeedleIcon, PeopleIcon, PlusGlyphIcon, PlusIcon, RollIcon, SwatchIcon, TagIcon, TeamIcon, TruckIcon, UserIcon, type IconProps } from './icons'
 import { Drawer } from './Drawer'
@@ -156,6 +157,7 @@ export function AppShell() {
             <div className="min-w-0">
                 {/* Top bar: page title + primary action on every breakpoint; brand mark and avatar on phones only */}
                 <header className="sticky top-0 z-30 border-b border-line-soft bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
+                    <OfflineBanner />
                     <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-3 px-4 sm:px-6 md:h-16 md:px-8">
                         <Link to="/" aria-label="Home" className={cx('shrink-0 rounded-xl md:hidden', focusRing)}>
                             <BrandMark />

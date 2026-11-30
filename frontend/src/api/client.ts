@@ -57,7 +57,9 @@ export function toProblem(error: unknown): ApiProblem {
     if (!error.response) {
       return {
         status: null,
-        message: 'Cannot reach the shop system. Check the internet connection and try again.',
+        message: navigator.onLine
+          ? 'Cannot reach the shop system. Check the internet connection and try again.'
+          : "You're offline, so this was not sent. Try again when the connection is back.",
         fields: {},
       }
     }

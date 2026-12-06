@@ -86,9 +86,6 @@ export function AppShell() {
     const moreItems = phoneCandidates.length <= 5 ? [] : phoneCandidates.slice(4)
     const moreActive = moreItems.some((i) => pathname === i.to || pathname.startsWith(i.to + '/'))
 
-    // Home prints its own greeting as the page title, so the bar shows only the brand and avatar there on phones.
-    const isHome = pathname === '/'
-
     // Header title: the longest nav path that matches the current location (so /rolls/123 -> "Rolls & stock").
     const pageTitle =
         items
@@ -161,15 +158,16 @@ export function AppShell() {
                 {/* Top bar: page title + primary action on every breakpoint; brand mark and avatar on phones only */}
                 <header className="sticky top-0 z-30 border-b border-line-soft bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
                     <OfflineBanner />
-                    <div className="mx-auto flex h-12 w-full max-w-7xl items-center gap-2 px-3 sm:px-6 md:h-16 md:gap-3 md:px-8">
-                        <Link to="/" aria-label="Home" className={cx('shrink-0 rounded-lg md:hidden', focusRing)}>
-                            <BrandMark className="size-8 rounded-lg" />
+                    <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6 md:px-8">
+                        <Link to="/" aria-label="Home" className={cx('shrink-0 rounded-xl md:hidden', focusRing)}>
+                            <BrandMark className="size-10 rounded-xl" />
                         </Link>
-                        {isHome && <span className="flex-1 md:hidden" />}
-
-                        <h1 className={cx('min-w-0 flex-1 truncate text-[17px] font-semibold tracking-tight text-plum md:font-display md:text-xl md:font-normal', isHome && 'max-md:hidden')}>
-                            {pageTitle}
-                        </h1>
+                        {/* Phones get the page name over the shop's line; desktop keeps the calm serif title. */}
+                        <div className="min-w-0 flex-1 leading-tight md:hidden">
+                            <h1 className="truncate text-[16px] font-bold tracking-tight text-plum">{pageTitle}</h1>
+                            <p className="mt-0.5 truncate text-[12px] text-ink-muted">Curtains & fabrics</p>
+                        </div>
+                        <p aria-hidden className="hidden min-w-0 flex-1 truncate font-display text-xl text-plum md:block">{pageTitle}</p>
 
                         {canReceive && (
                             <button
@@ -177,7 +175,7 @@ export function AppShell() {
                                 onClick={openReceive}
                                 aria-label="Receive stock"
                                 className={cx(
-                                    'inline-flex size-10 shrink-0 items-center justify-center gap-2 rounded-full bg-rose text-sm font-bold text-white transition hover:brightness-110 active:scale-95 active:brightness-95 md:size-auto md:min-h-10 md:rounded-lg md:px-4 md:shadow-sm',
+                                    'inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full bg-rose text-sm font-bold text-white transition hover:brightness-110 active:scale-95 active:brightness-95 md:size-auto md:min-h-10 md:rounded-lg md:px-4 md:shadow-sm',
                                     focusRing,
                                 )}
                             >
@@ -192,9 +190,9 @@ export function AppShell() {
                             aria-label="Account menu"
                             aria-haspopup="dialog"
                             aria-expanded={userMenuOpen}
-                            className={cx('-mr-1.5 grid size-10 shrink-0 place-items-center rounded-full transition active:opacity-80 md:hidden', focusRing)}
+                            className={cx('-mr-1 grid size-11 shrink-0 place-items-center rounded-full transition active:opacity-80 md:hidden', focusRing)}
                         >
-                            <Avatar name={me.name} url={me.avatar_url} size="sm" eager className="ring-line-soft" />
+                            <Avatar name={me.name} url={me.avatar_url} size="md" eager />
                         </button>
                     </div>
                 </header>

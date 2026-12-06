@@ -9,12 +9,18 @@ import { MovementRow } from '../components/MovementRow'
 import { RollCard } from '../components/RollCard'
 import {
     AlertTriangleIcon,
+    ArrowRightIcon,
     AuditIcon,
     BanknoteIcon,
+    CardIcon,
     CartIcon,
     CheckCircleIcon,
     ChevronRightIcon,
+    ClockIcon,
+    PhoneIcon,
+    ReceiptIcon,
     RollIcon,
+    TagIcon,
     type IconProps,
 } from '../components/icons'
 import { Button, ButtonLink, Card, EmptyState, ErrorNotice, Loading, Pill } from '../components/ui'
@@ -40,38 +46,52 @@ function change(now: number, before: number): { text: string; up: boolean } | nu
 
 /**
  * Home: what the shop is doing right now, for someone checking from home. Today's money first,
- * then anything that needs attention (each line opens the exact record). A phone then reads latest
- * sales and work waiting before the month and stock; from md the cards pair up as they always did.
+ * then anything that needs attention (each line opens the exact record). Phones get their own
+ * stacked layout (PhoneHome); from md the cards pair up in a grid.
  */
 export function DashboardPage() {
     const me = useCurrentUser()
     const canSell = useCan('sell')
     const { data, isLoading, error, refetch, dataUpdatedAt, isFetching } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard, refetchInterval: 60_000 })
 
+    const refresh = dataUpdatedAt ? (
+        <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="-my-2 inline-flex min-h-11 items-center rounded-lg px-1.5 text-[13px] font-semibold text-rose-dark transition select-none active:bg-blush-100 disabled:opacity-60"
+        >
+            {isFetching ? 'Updating…' : `Updated ${clock.format(dataUpdatedAt)} · Refresh`}
+        </button>
+    ) : null
+
     return (
         <>
-            {/* Home owns its own title on phones: the app bar drops "Home", so the greeting is the only header. */}
-            <header className="flex flex-wrap items-end justify-between gap-3 pt-4 pb-4 sm:pt-6 sm:pb-5 md:pt-7">
-                <div className="w-full min-w-0 sm:w-auto sm:flex-1">
-                    <h1 className="text-[20px] leading-tight font-semibold tracking-tight text-plum md:font-display md:text-3xl md:font-normal md:tracking-normal">
+            {/* Phone: a "today at a glance" header; the app bar above already says "Home". */}
+            <header className="pt-5 pb-4 md:hidden">
+                <p className={eyebrow}>Today at a glance</p>
+                <h1 className="mt-1.5 text-[26px] leading-tight font-bold tracking-tight text-plum">
+                    {greeting()}, {me.name.split(' ')[0]}
+                </h1>
+                <p className="mt-0.5 flex min-h-6 flex-wrap items-center gap-x-2 text-[14px] text-ink-muted">
+                    <span>Here is the shop right now.</span>
+                    {refresh}
+                </p>
+            </header>
+
+            {/* Laptop / tablet header */}
+            <header className="hidden flex-wrap items-end justify-between gap-3 pt-7 pb-5 md:flex">
+                <div className="min-w-0 flex-1">
+                    <h1 className="font-display text-3xl leading-tight text-plum">
                         {greeting()}, {me.name.split(' ')[0]}
                     </h1>
-                    <p className="mt-1 flex min-h-6 flex-wrap items-center gap-x-2 text-[13px] text-ink-muted md:text-sm">
+                    <p className="mt-1 flex min-h-6 flex-wrap items-center gap-x-2 text-sm text-ink-muted">
                         <span>Here is the shop right now.</span>
-                        {dataUpdatedAt ? (
-                            <button
-                                type="button"
-                                onClick={() => refetch()}
-                                disabled={isFetching}
-                                className="-my-2 inline-flex min-h-11 items-center rounded-lg px-1.5 text-[13px] font-semibold text-rose-dark transition select-none active:bg-blush-100 disabled:opacity-60"
-                            >
-                                {isFetching ? 'Updating…' : `Updated ${clock.format(dataUpdatedAt)} · Refresh`}
-                            </button>
-                        ) : null}
+                        {refresh}
                     </p>
                 </div>
                 {canSell && (
-                    <ButtonLink to="/sell" className="w-full sm:w-auto">
+                    <ButtonLink to="/sell">
                         <CartIcon size={18} />
                         New sale
                     </ButtonLink>
@@ -81,9 +101,10 @@ export function DashboardPage() {
             {isLoading && <Loading />}
             {error && <ErrorNotice problem={toProblem(error)} onRetry={() => refetch()} />}
 
+            {data && <PhoneHome data={data} canSell={canSell} />}
+
             {data && (
-                // Phones read top-down in the order the shop checks in; from md the same cards pair up as before.
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="hidden gap-4 md:grid md:grid-cols-2">
                     {data.today && (
                         <div className="order-1">
                             <TodayCard today={data.today} />
@@ -93,26 +114,393 @@ export function DashboardPage() {
                         <AttentionCard alerts={data.attention} />
                     </div>
                     {data.recent_sales && (
-                        <div className="order-3 md:order-4">
+                        <div className="order-4">
                             <RecentSales sales={data.recent_sales} />
                         </div>
                     )}
                     {data.work && data.work.length > 0 && (
-                        <div className="order-4 md:order-5 md:col-span-2">
+                        <div className="order-5 col-span-2">
                             <WorkCard work={data.work} />
                         </div>
                     )}
                     {data.month && (
-                        <div className="order-5 md:order-3">
+                        <div className="order-3">
                             <MonthCard month={data.month} />
                         </div>
                     )}
-                    <div className="order-6 md:col-span-2">
+                    <div className="order-6 col-span-2">
                         <StockSection data={data} />
                     </div>
                 </div>
             )}
         </>
+    )
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Phone home. Read top-down in the order the shop checks in: today's money, the drawer, anything
+ * that needs attention, latest sales, orders, the month, then stock. Desktop keeps the card grid.
+ * ------------------------------------------------------------------------------------------- */
+
+const eyebrow = 'text-[11px] font-bold tracking-[0.09em] text-ink-muted uppercase'
+const tile = 'rounded-xl border border-line-soft bg-white'
+
+function PhoneHome({ data, canSell }: { data: Dashboard; canSell: boolean }) {
+    return (
+        <div className="grid gap-7 md:hidden">
+            {data.today ? (
+                <div className="grid gap-3">
+                    <TodayHero today={data.today} canSell={canSell} />
+                    <MoneyTiles today={data.today} />
+                    <DrawerTile today={data.today} />
+                </div>
+            ) : (
+                canSell && (
+                    <ButtonLink to="/sell" className="w-full">
+                        <CartIcon size={18} />
+                        New sale
+                    </ButtonLink>
+                )
+            )}
+
+            <PhoneSection title="Needs attention" count={data.attention.length}>
+                {data.attention.length === 0 ? (
+                    <div className="flex items-center gap-3 rounded-xl bg-success-soft px-4 py-4 text-success">
+                        <CheckCircleIcon size={20} />
+                        <span className="text-[14px] font-semibold">All good. Nothing needs you right now.</span>
+                    </div>
+                ) : (
+                    <ul className={cx(tile, 'divide-y divide-line-soft overflow-hidden')}>
+                        {data.attention.map((a) => {
+                            const tone = ALERT_TONES[a.tone]
+                            return (
+                                <li key={a.key}>
+                                    <Link to={a.link} className="flex min-h-14 items-start gap-3 px-3.5 py-3.5 transition select-none active:bg-blush-50">
+                                        <span className={cx('grid size-8 flex-none place-items-center rounded-full', tone.dot)}>
+                                            <tone.icon size={16} />
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block text-[15px] font-semibold text-plum">{a.title}</span>
+                                            <span className="block text-[13px] text-ink-muted">{a.detail}</span>
+                                        </span>
+                                        <ChevronRightIcon className="mt-1.5 size-4 flex-none text-ink-faint" />
+                                    </Link>
+                                </li>
+                            )
+                        })}
+                    </ul>
+                )}
+            </PhoneSection>
+
+            {data.recent_sales && (
+                <PhoneSection title="Latest sales" action={<SectionLink to="/day-book">Day book</SectionLink>}>
+                    <div className="border-t border-line-soft">
+                        {data.recent_sales.length === 0 ? (
+                            <p className="py-5 text-center text-[14px] text-ink-muted">No sales recorded yet.</p>
+                        ) : (
+                            <ul className="divide-y divide-line-soft">
+                                {data.recent_sales.map((s) => {
+                                    const voided = s.status === 'voided'
+                                    return (
+                                        <li key={s.id}>
+                                            <Link to={`/day-book?date=${s.date}&sale=${s.id}`} className="-mx-2 flex items-start justify-between gap-3 rounded-lg px-2 py-3 transition select-none active:bg-blush-50">
+                                                <span className="min-w-0">
+                                                    <span className={cx('block truncate text-[15px] font-semibold', voided ? 'text-ink-muted line-through' : 'text-plum')}>{s.items}</span>
+                                                    <span className="block truncate text-xs text-ink-muted">
+                                                        {formatDate(s.date) === formatDate(new Date().toISOString()) ? clock.format(new Date(s.created_at)) : formatDate(s.date)}
+                                                        {s.customer && ` · ${s.customer}`}
+                                                        {s.seller && ` · by ${s.seller}`}
+                                                    </span>
+                                                </span>
+                                                <span className="flex-none text-right">
+                                                    <span className={cx('tabular block text-[15px] font-semibold', voided ? 'text-ink-muted line-through' : 'text-plum')}>{formatKes(s.total_cents)}</span>
+                                                    <span className="block text-xs text-ink-muted">{voided ? 'Voided' : s.methods.map(methodLabel).join(' + ')}</span>
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    )
+                                })}
+                            </ul>
+                        )}
+                    </div>
+                </PhoneSection>
+            )}
+
+            {data.work && data.work.length > 0 && (
+                <PhoneSection title="Orders to make" action={<SectionLink to="/orders">All orders</SectionLink>}>
+                    <ul className={cx(tile, 'divide-y divide-line-soft overflow-hidden')}>
+                        {data.work.map((o) => (
+                            <li key={o.id}>
+                                <Link to={`/orders?order=${o.id}`} className="flex items-start justify-between gap-3 px-3.5 py-3 transition select-none active:bg-blush-50">
+                                    <span className="min-w-0">
+                                        <span className="block text-[15px] font-semibold text-plum">{o.customer}</span>
+                                        <span className="block truncate text-xs text-ink-muted">{o.items}</span>
+                                    </span>
+                                    <span className="flex-none text-right text-xs">
+                                        <span className={cx('block font-semibold', o.overdue ? 'text-danger' : 'text-ink')}>
+                                            {o.overdue ? 'Late, was due' : 'Due'} {formatDate(o.due_on)}
+                                        </span>
+                                        <span className="text-ink-muted">{o.status === 'taken' ? 'Not started' : 'Being made'}</span>
+                                    </span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </PhoneSection>
+            )}
+
+            {data.month && <PhoneMonth month={data.month} />}
+
+            <PhoneStock data={data} />
+        </div>
+    )
+}
+
+function PhoneSection({ title, action, count, children }: { title: string; action?: ReactNode; count?: number; children: ReactNode }) {
+    return (
+        <section>
+            <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
+                <h2 className={cx(eyebrow, 'flex items-center gap-2')}>
+                    {title}
+                    {count ? <Pill tone="warn">{count}</Pill> : null}
+                </h2>
+                {action}
+            </div>
+            {children}
+        </section>
+    )
+}
+
+/** "Day book →": a full 44px tap target in the section header. */
+function SectionLink({ to, children }: { to: string; children: ReactNode }) {
+    return (
+        <Link to={to} className="-mr-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-[14px] font-semibold text-plum transition select-none active:bg-blush-100">
+            {children}
+            <ArrowRightIcon size={16} />
+        </Link>
+    )
+}
+
+function TodayHero({ today, canSell }: { today: HomeToday; canSell: boolean }) {
+    const vs = change(today.sales_cents, today.last_week_same_time_cents)
+    return (
+        <section className="rounded-2xl bg-plum p-5 text-white shadow-card">
+            <div className="flex items-center justify-between gap-3 text-[14px] text-blush-300">
+                <span className="font-semibold">Total sold</span>
+                <span className="inline-flex items-center gap-1.5">
+                    <ClockIcon size={15} />
+                    Today
+                </span>
+            </div>
+            <div className="mt-3 flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                    <strong className="tabular block text-[36px] leading-none font-bold tracking-tight break-words">{formatKes(today.sales_cents)}</strong>
+                    <span className="mt-2 block text-[13px] text-blush-300">
+                        {plural(today.sales_count, 'sale')} recorded
+                        {vs && (
+                            <>
+                                {' · '}
+                                <span className={cx('font-semibold', vs.up ? 'text-[#9fdcb3]' : 'text-[#f3a99d]')}>{vs.text}</span> on last {today.last_week_weekday}
+                            </>
+                        )}
+                    </span>
+                </div>
+                {canSell && (
+                    <Link
+                        to="/sell"
+                        className="inline-flex min-h-11 flex-none items-center gap-2 rounded-lg bg-blush-100 px-4 text-[14px] font-semibold text-plum transition select-none active:scale-95 active:bg-blush-200"
+                    >
+                        <CartIcon size={18} />
+                        New sale
+                    </Link>
+                )}
+            </div>
+        </section>
+    )
+}
+
+function MoneyTiles({ today }: { today: HomeToday }) {
+    const money: [string, number, (p: IconProps) => React.JSX.Element][] = [
+        ['Cash in', today.in_by_method.cash, BanknoteIcon],
+        ['Send money', today.in_by_method.send_money, PhoneIcon],
+        ['Paybill in', today.in_by_method.paybill, CardIcon],
+        ['Spent', today.expenses_cents, ReceiptIcon],
+    ]
+    return (
+        <dl className="grid grid-cols-2 gap-3">
+            {money.map(([label, cents, Icon]) => (
+                <div key={label} className={cx(tile, 'p-4')}>
+                    <dt className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted">
+                        <Icon size={16} className="text-plum-300" />
+                        {label}
+                    </dt>
+                    <dd className="tabular mt-2 text-[20px] font-bold text-plum">{formatKes(cents)}</dd>
+                </div>
+            ))}
+        </dl>
+    )
+}
+
+function DrawerTile({ today }: { today: HomeToday }) {
+    const canCount = useCan('close_day')
+    const count = today.count
+    return (
+        <div className={cx(tile, 'p-4')}>
+            {count ? (
+                <div>
+                    <p className="text-[13px] font-semibold text-ink-muted">Day closed{count.counted_by ? `, counted by ${count.counted_by}` : ''}</p>
+                    <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+                        <strong className="tabular text-[20px] font-bold text-plum">{formatKes(count.counted_cents)}</strong>
+                        {count.difference_cents === 0 ? (
+                            <span className="text-[13px] font-semibold text-success">Matches</span>
+                        ) : (
+                            <span className="text-[13px] font-semibold text-danger">
+                                {formatKes(Math.abs(count.difference_cents))} {count.difference_cents < 0 ? 'short' : 'over'}
+                            </span>
+                        )}
+                    </p>
+                </div>
+            ) : (
+                <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-ink-muted">Expected in the drawer</p>
+                        <strong className="tabular mt-1.5 block text-[20px] font-bold text-plum">{formatKes(today.expected_cash_cents)}</strong>
+                    </div>
+                    {canCount && (
+                        <Link
+                            to="/day-book?count=1"
+                            className="inline-flex min-h-11 flex-none items-center rounded-lg border border-line px-4 text-[14px] font-semibold text-plum transition select-none active:bg-blush-100"
+                        >
+                            Count cash
+                        </Link>
+                    )}
+                </div>
+            )}
+            {today.put_on_account_cents > 0 && <p className="mt-2 text-xs text-ink-muted">{formatKes(today.put_on_account_cents)} given on "to pay" today.</p>}
+        </div>
+    )
+}
+
+function PhoneMonth({ month }: { month: HomeMonth }) {
+    const vs = change(month.sales_cents, month.last_month_same_time_cents)
+    const best = month.best_seller_week
+    return (
+        <PhoneSection title={`${month.name} so far`} action={<SectionLink to="/reports">Reports</SectionLink>}>
+            <div className={cx(tile, 'divide-y divide-line-soft')}>
+                <div className="px-4 py-3.5">
+                    <strong className="tabular block text-[24px] leading-tight font-bold tracking-tight text-plum">{formatKes(month.sales_cents)}</strong>
+                    <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
+                        {vs ? (
+                            <>
+                                <span className={cx('font-bold', vs.up ? 'text-success' : 'text-danger')}>{vs.text}</span> on {month.last_month_name} by this date (
+                                {formatKes(month.last_month_same_time_cents)})
+                            </>
+                        ) : (
+                            `No sales recorded in ${month.last_month_name} by this date.`
+                        )}
+                    </p>
+                </div>
+                <div className="px-4 py-3">
+                    <p className="text-[12px] font-semibold text-ink-muted">Best seller this week</p>
+                    {best ? (
+                        <p className="mt-0.5 text-[14px]">
+                            <span className="font-semibold text-plum">{best.name}</span>
+                            <span className="text-ink-muted">
+                                {' '}
+                                · {quantityLabel(best.quantity, best.unit)} · {formatKes(best.total_cents)}
+                            </span>
+                        </p>
+                    ) : (
+                        <p className="mt-0.5 text-[14px] text-ink-muted">Nothing sold this week</p>
+                    )}
+                </div>
+                {month.owing_customers > 0 ? (
+                    <Link to="/customers?owing=1" className="flex items-center gap-3 px-4 py-3 transition select-none active:bg-blush-50">
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-[12px] font-semibold text-ink-muted">Owed to the shop</span>
+                            <span className="tabular block text-[15px] font-bold text-danger">{formatKes(month.owed_cents)}</span>
+                            <span className="block text-xs text-ink-muted">
+                                {plural(month.owing_customers, 'customer')}
+                                {month.top_debtor && `, most by ${month.top_debtor.name} (${formatKes(month.top_debtor.owed_cents)})`}
+                            </span>
+                        </span>
+                        <ChevronRightIcon className="size-4 flex-none text-ink-faint" />
+                    </Link>
+                ) : (
+                    <div className="px-4 py-3">
+                        <p className="text-[12px] font-semibold text-ink-muted">Owed to the shop</p>
+                        <p className="mt-0.5 text-[14px] text-ink-muted">Nobody owes anything</p>
+                    </div>
+                )}
+            </div>
+        </PhoneSection>
+    )
+}
+
+function PhoneStock({ data }: { data: Dashboard }) {
+    const canAudit = useCan('view_audit')
+    const rows: { key: string; label: string; note: string; to?: string; icon: (p: IconProps) => React.JSX.Element; warn?: boolean }[] = [
+        {
+            key: 'fabric',
+            label: 'Fabric in stock',
+            note: data.active_rolls === 0 ? `${formatMetres(data.balance_cm)} · no rolls recorded` : `${formatMetres(data.balance_cm)} · ${plural(data.active_rolls, 'roll')}`,
+            to: '/rolls',
+            icon: RollIcon,
+        },
+    ]
+    if (data.low_rolls.length > 0) {
+        rows.push({ key: 'low-rolls', label: 'Rolls running low', note: `${plural(data.low_rolls.length, 'roll')} at the alert level`, to: '/rolls?low=1', icon: AlertTriangleIcon, warn: true })
+    }
+    if (data.low_products.length > 0) {
+        rows.push({
+            key: 'low-products',
+            label: 'Products running low',
+            note: data.low_products
+                .slice(0, 2)
+                .map((p) => `${p.name} (${quantityLabel(p.quantity, p.unit)})`)
+                .join(', ') + (data.low_products.length > 2 ? ` and ${data.low_products.length - 2} more` : ''),
+            to: '/products?show=low',
+            icon: TagIcon,
+            warn: true,
+        })
+    }
+    if (data.corrections_today > 0) {
+        rows.push({ key: 'corrections', label: 'Count corrections today', note: 'stock changed by hand', to: canAudit ? '/audit' : undefined, icon: AuditIcon, warn: true })
+    }
+    if (data.stock_value_cents !== undefined) {
+        rows.push({ key: 'value', label: 'Stock at cost', note: `${formatKes(data.stock_value_cents)} of fabric left, at purchase price`, icon: BanknoteIcon })
+    }
+
+    return (
+        <PhoneSection title="Stock at a glance" action={<SectionLink to="/rolls">View stock</SectionLink>}>
+            <ul className={cx(tile, 'divide-y divide-line-soft overflow-hidden')}>
+                {rows.map((r) => {
+                    const body = (
+                        <>
+                            <span className={cx('grid size-9 flex-none place-items-center rounded-xl', r.warn ? 'bg-amber-100 text-amber-800' : 'bg-blush-100 text-rose-dark')}>
+                                <r.icon size={18} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-[15px] font-semibold text-plum">{r.label}</span>
+                                <span className="block truncate text-[13px] text-ink-muted">{r.note}</span>
+                            </span>
+                            {r.to && <ChevronRightIcon className="size-4 flex-none text-ink-faint" />}
+                        </>
+                    )
+                    return (
+                        <li key={r.key}>
+                            {r.to ? (
+                                <Link to={r.to} className="flex min-h-16 items-center gap-3 px-3.5 py-3 transition select-none active:bg-blush-50">
+                                    {body}
+                                </Link>
+                            ) : (
+                                <div className="flex min-h-16 items-center gap-3 px-3.5 py-3">{body}</div>
+                            )}
+                        </li>
+                    )
+                })}
+            </ul>
+        </PhoneSection>
     )
 }
 

@@ -10,12 +10,16 @@ import { useToast } from '../components/toast-context'
 import { VoidDrawer } from '../components/VoidDrawer'
 import { CustomerForm } from '../components/CustomerPicker'
 import { Drawer } from '../components/Drawer'
-import { PeopleIcon } from '../components/icons'
-import { Button, DetailList, EmptyState, ErrorNotice, Input, Loading, PageHeader, Pill } from '../components/ui'
+import { PeopleIcon, SearchIcon, XMarkIcon } from '../components/icons'
+import { Button, DetailList, ErrorNotice, Input, Loading, PageHeader, Pill } from '../components/ui'
+import { CategoryChip } from './ProductsPage'
 import { cx } from '../lib/cx'
 import { CUSTOMERS_KEY } from '../lib/useCatalogue'
 import { useLinkedId } from '../lib/useLinkedId'
 import { formatDate, formatDateTime, formatKes, formatPhone } from '../lib/units'
+
+// Phone surfaces: a white panel with one hairline border, the app's card language.
+const card = 'rounded-xl border border-line-soft bg-white'
 
 /** Regulars and the neighbouring shops, with what they have taken on "to pay". */
 export function CustomersPage() {
@@ -45,45 +49,111 @@ export function CustomersPage() {
 
   return (
     <>
-      <PageHeader
-        title="Customers"
-        subtitle="Regulars and shops in the building. Walk-ins do not need to be added."
-        action={
-          <Button onClick={() => setAdding(true)}>
-            <PeopleIcon />
-            New customer
-          </Button>
-        }
-      />
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Input type="search" placeholder="Name, stall or phone…" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-sm" aria-label="Search customers" />
-        <label className="flex min-h-11 items-center gap-2 text-sm text-ink-muted">
-          <input type="checkbox" className="size-5 accent-rose" checked={owing} onChange={(e) => setOwing(e.target.checked)} />
-          Owing money only
-        </label>
-        {owing && totalOwed > 0 && <Pill tone="warn">Total owed {formatKes(totalOwed)}</Pill>}
+      {/* Phones name the page in the bar, so only laptops get the page header. */}
+      <div className="hidden md:block">
+        <PageHeader
+          title="Customers"
+          subtitle="Regulars and shops in the building. Walk-ins do not need to be added."
+          action={
+            <Button onClick={() => setAdding(true)}>
+              <PeopleIcon />
+              New customer
+            </Button>
+          }
+        />
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Input type="search" placeholder="Name, stall or phone…" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-sm" aria-label="Search customers" />
+          <label className="flex min-h-11 items-center gap-2 text-sm text-ink-muted">
+            <input type="checkbox" className="size-5 accent-rose" checked={owing} onChange={(e) => setOwing(e.target.checked)} />
+            Owing money only
+          </label>
+          {owing && totalOwed > 0 && <Pill tone="warn">Total owed {formatKes(totalOwed)}</Pill>}
+        </div>
+      </div>
+
+      <div className="pt-4 md:hidden">
+        <div className="relative">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted" />
+          <Input
+            type="search"
+            placeholder="Name, stall or phone"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search customers"
+            className="min-h-14 rounded-xl pr-12 pl-12 text-[15px] [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+              className="absolute inset-y-0 right-1 grid w-11 place-items-center rounded-lg text-ink-muted transition select-none active:bg-blush-100"
+            >
+              <XMarkIcon className="size-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="mt-2.5 flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <CategoryChip active={!owing} onClick={() => setOwing(false)} className="min-h-11">
+            All
+          </CategoryChip>
+          <CategoryChip active={owing} onClick={() => setOwing(true)} className="min-h-11">
+            Owing money
+          </CategoryChip>
+          {owing && totalOwed > 0 && <span className="tabular flex-none text-[13px] font-semibold text-amber-800">Total {formatKes(totalOwed)}</span>}
+        </div>
+      </div>
+
+      <div className="mt-3 mb-2 flex min-h-11 items-center justify-between gap-3 md:hidden">
+        <p className="text-[13px] text-ink-muted">
+          {customers.data ? `${customers.data.length} ${customers.data.length === 1 ? 'customer' : 'customers'}` : ' '}
+        </p>
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="-mr-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-[14px] font-semibold text-rose-dark transition select-none active:bg-blush-100"
+        >
+          <PeopleIcon size={16} />
+          New customer
+        </button>
       </div>
 
       {customers.error && <ErrorNotice problem={toProblem(customers.error)} onRetry={() => customers.refetch()} />}
       {customers.isLoading && <Loading />}
-      {customers.data?.length === 0 && <EmptyState title={q || owing ? 'No customer matches' : 'No customers yet'}>Add regulars and neighbouring shops here, or straight from the Sell screen.</EmptyState>}
+      {customers.data?.length === 0 && (
+        <div className={cx(card, 'px-4 py-8 text-center')}>
+          <p className="text-[15px] font-semibold text-plum">{q || owing ? 'No customer matches' : 'No customers yet'}</p>
+          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-ink-muted">
+            Add regulars and neighbouring shops here, or straight from the Sell screen.
+          </p>
+        </div>
+      )}
 
-      <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line-soft bg-white shadow-card">
-        {customers.data?.map((c) => (
-          <li key={c.id}>
-            <button type="button" onClick={() => setCustomerId(c.id)} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-blush-50">
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold text-plum">{c.name}</span>
-                <span className="block truncate text-sm text-ink-muted">{[c.stall, formatPhone(c.phone)].filter(Boolean).join(' · ') || ' '}</span>
-              </span>
-              <span className="flex flex-col items-end gap-1 text-right">
-                {c.owed_cents > 0 && <Pill tone="warn">Owes {formatKes(c.owed_cents)}</Pill>}
-                <span className="text-xs text-ink-muted">{c.last_sale_at ? `Last bought ${formatDate(c.last_sale_at)}` : 'No sales yet'}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {customers.data && customers.data.length > 0 && (
+        <ul className="grid gap-2 md:block md:divide-y md:divide-line-soft md:overflow-hidden md:rounded-2xl md:border md:border-line-soft md:bg-white md:shadow-card">
+          {customers.data.map((c) => (
+            <li key={c.id} className="overflow-hidden rounded-xl border border-line-soft bg-white md:rounded-none md:border-0">
+              <button
+                type="button"
+                onClick={() => setCustomerId(c.id)}
+                className="flex min-h-16 w-full items-center gap-3 p-3.5 text-left transition select-none active:bg-blush-50 md:px-4 md:py-3 md:hover:bg-blush-50"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold text-plum">{c.name}</span>
+                  <span className="mt-0.5 block truncate text-[13px] text-ink-muted md:text-sm">
+                    {[c.stall, formatPhone(c.phone)].filter(Boolean).join(' · ') || ' '}
+                  </span>
+                </span>
+                <span className="flex flex-none flex-col items-end gap-1 text-right">
+                  {c.owed_cents > 0 && <Pill tone="warn">Owes {formatKes(c.owed_cents)}</Pill>}
+                  <span className="text-[12px] text-ink-muted md:text-xs">{c.last_sale_at ? `Last bought ${formatDate(c.last_sale_at)}` : 'No sales yet'}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {adding && <CustomerForm onClose={() => setAdding(false)} onSaved={() => setAdding(false)} />}
       {customerId !== null && linkedCustomer && <CustomerDrawer key={customerId} customer={linkedCustomer} onClose={() => setCustomerId(null)} />}

@@ -8,9 +8,14 @@ import { Drawer } from '../components/Drawer'
 import { NeedleIcon, TrashIcon } from '../components/icons'
 import { RollPicker } from '../components/RollPicker'
 import { useToast } from '../components/toast-context'
-import { Button, EmptyState, ErrorNotice, Field, Input, Loading, Notice, PageHeader, Select, Textarea, UnitInput } from '../components/ui'
+import { Button, ErrorNotice, Field, Input, Loading, Notice, PageHeader, Select, Textarea, UnitInput } from '../components/ui'
+import { cx } from '../lib/cx'
 import { PRODUCTS_KEY, quantityLabel, useProducts } from '../lib/useCatalogue'
 import { formatDateTime, formatMetres, metresToCm } from '../lib/units'
+
+// Phone surfaces: a white panel with one hairline border, the app's card language.
+const card = 'rounded-xl border border-line-soft bg-white'
+const eyebrow = 'text-[11px] font-bold tracking-[0.09em] text-ink-muted uppercase'
 
 /** Sewing for the shelf: fabric comes off its roll, finished goods go on the shelf, the tailor gets the credit. */
 export function SewingPage() {
@@ -35,47 +40,80 @@ export function SewingPage() {
 
   return (
     <>
-      <PageHeader
-        title="Sewing"
-        subtitle="Curtains, sheers and cases sewn in the shop. Fabric used comes off its roll; what was made goes on the shelf."
-        action={
-          canRecord && (
-            <Button onClick={() => setRecording(true)}>
-              <NeedleIcon />
-              Record sewing
-            </Button>
-          )
-        }
-      />
+      {/* Phones name the page in the bar, so only laptops get the page header. */}
+      <div className="hidden md:block">
+        <PageHeader
+          title="Sewing"
+          subtitle="Curtains, sheers and cases sewn in the shop. Fabric used comes off its roll; what was made goes on the shelf."
+          action={
+            canRecord && (
+              <Button onClick={() => setRecording(true)}>
+                <NeedleIcon />
+                Record sewing
+              </Button>
+            )
+          }
+        />
+      </div>
+
+      <div className="flex min-h-11 items-center justify-between gap-3 pt-4 pb-3 md:hidden">
+        <p className="text-[13px] text-ink-muted">
+          {batches.data ? `${batches.data.length} ${batches.data.length === 1 ? 'batch' : 'batches'} recorded` : ' '}
+        </p>
+        {canRecord && (
+          <button
+            type="button"
+            onClick={() => setRecording(true)}
+            className="-mr-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-[14px] font-semibold text-rose-dark transition select-none active:bg-blush-100"
+          >
+            <NeedleIcon size={16} />
+            Record sewing
+          </button>
+        )}
+      </div>
 
       {weekly.length > 0 && (
-        <section className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Last 7 days">
-          {weekly.map(([name, row]) => (
-            <div key={name} className="rounded-2xl border border-line-soft bg-white p-3 shadow-card">
-              <p className="truncate text-sm text-ink-muted">{name} · 7 days</p>
-              <p className="tabular text-lg font-semibold text-plum">{row.pieces} made</p>
-              <p className="tabular text-xs text-ink-muted">{formatMetres(row.cm)} fabric used</p>
-            </div>
-          ))}
+        <section className="mb-4 md:mb-5" aria-label="Last 7 days">
+          <h2 className={cx(eyebrow, 'mb-2 md:hidden')}>Last 7 days</h2>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            {weekly.map(([name, row]) => (
+              <div key={name} className={cx(card, 'p-4 md:rounded-2xl md:p-3 md:shadow-card')}>
+                <p className="truncate text-[13px] font-semibold text-ink-muted md:text-sm md:font-normal">
+                  {name}
+                  <span className="hidden md:inline"> · 7 days</span>
+                </p>
+                <p className="tabular mt-0.5 text-[20px] font-bold text-plum md:text-lg md:font-semibold">{row.pieces} made</p>
+                <p className="tabular mt-0.5 text-[12px] text-ink-muted md:text-xs">{formatMetres(row.cm)} fabric used</p>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
       {batches.error && <ErrorNotice problem={toProblem(batches.error)} onRetry={() => batches.refetch()} />}
       {batches.isLoading && <Loading />}
       {batches.data?.length === 0 && (
-        <EmptyState title="No sewing recorded yet" action={canRecord ? <Button onClick={() => setRecording(true)}>Record sewing</Button> : undefined}>
-          When a batch of curtains or cases is finished, record it here so the shelf count and the roll balance stay right.
-        </EmptyState>
+        <div className={cx(card, 'px-4 py-8 text-center')}>
+          <p className="text-[15px] font-semibold text-plum">No sewing recorded yet</p>
+          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-ink-muted">
+            When a batch of curtains or cases is finished, record it here so the shelf count and the roll balance stay right.
+          </p>
+          {canRecord && (
+            <div className="mt-4 flex justify-center">
+              <Button onClick={() => setRecording(true)}>Record sewing</Button>
+            </div>
+          )}
+        </div>
       )}
 
       <ul className="grid gap-2">
         {batches.data?.map((b) => (
-          <li key={b.id} className="rounded-2xl border border-line-soft bg-white p-4 shadow-card">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-semibold text-plum">{b.sewn_by?.name}</p>
-              <p className="text-sm text-ink-muted">{formatDateTime(b.created_at)}</p>
+          <li key={b.id} className={cx(card, 'p-3.5 md:rounded-2xl md:p-4 md:shadow-card')}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+              <p className="text-[15px] font-semibold text-plum md:text-base">{b.sewn_by?.name}</p>
+              <p className="text-[12px] text-ink-muted md:text-sm">{formatDateTime(b.created_at)}</p>
             </div>
-            <ul className="mt-1 text-sm">
+            <ul className="mt-1 text-[13px] md:text-sm">
               {b.outputs?.map((o) => (
                 <li key={o.stock_item_id} className="flex justify-between gap-2">
                   <span>{o.name}</span>
@@ -84,10 +122,10 @@ export function SewingPage() {
               ))}
             </ul>
             {b.inputs && b.inputs.length > 0 && (
-              <p className="mt-1 text-xs text-ink-muted">Fabric: {b.inputs.map((i) => `${formatMetres(i.used_cm)} of ${i.fabric} (${i.roll_tag})`).join('; ')}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-muted md:text-xs">Fabric: {b.inputs.map((i) => `${formatMetres(i.used_cm)} of ${i.fabric} (${i.roll_tag})`).join('; ')}</p>
             )}
-            {b.note && <p className="mt-1 text-xs text-ink-muted">{b.note}</p>}
-            {b.recorded_by && b.sewn_by && b.recorded_by.id !== b.sewn_by.id && <p className="mt-1 text-xs text-ink-muted">Recorded by {b.recorded_by.name}</p>}
+            {b.note && <p className="mt-1 text-[12px] leading-relaxed text-ink-muted md:text-xs">{b.note}</p>}
+            {b.recorded_by && b.sewn_by && b.recorded_by.id !== b.sewn_by.id && <p className="mt-1 text-[12px] text-ink-muted md:text-xs">Recorded by {b.recorded_by.name}</p>}
           </li>
         ))}
       </ul>

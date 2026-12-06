@@ -1,14 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { toProblem, type ApiProblem } from '../api/client'
 import { api } from '../api/endpoints'
 import type { Customer, PaymentMethod, Roll, Sale, SaleBody, StockItem } from '../api/types'
 import { CustomerPicker } from '../components/CustomerPicker'
 import { Drawer } from '../components/Drawer'
-import { CartIcon, CheckCircleIcon, ChevronRightIcon, MinusIcon, PlusGlyphIcon, TrashIcon, XMarkIcon } from '../components/icons'
+import { BoxIcon, CartIcon, ChevronRightIcon, MinusIcon, PlusGlyphIcon, SearchIcon, TrashIcon, UserIcon, XMarkIcon } from '../components/icons'
 import { RollPicker } from '../components/RollPicker'
 import { useToast } from '../components/toast-context'
-import { Button, EmptyState, ErrorNotice, Field, Input, Loading, Notice, Pill, Swatch, UnitInput } from '../components/ui'
+import { Button, EmptyState, ErrorNotice, Field, Input, Loading, Notice, Pill, UnitInput } from '../components/ui'
 import { cx } from '../lib/cx'
 import { PAYMENT_METHODS } from '../lib/payments'
 import { CUSTOMERS_KEY, PRODUCTS_KEY, quantityLabel, useProductCategories, useProducts } from '../lib/useCatalogue'
@@ -39,7 +39,6 @@ export function SellPage() {
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [walkInName, setWalkInName] = useState('')
   const [editing, setEditing] = useState<Editing>(null)
-  const [filtering, setFiltering] = useState(false)
   const [pickingCustomer, setPickingCustomer] = useState(false)
   const [pickingRoll, setPickingRoll] = useState(false)
   const [checkout, setCheckout] = useState(false)
@@ -61,14 +60,6 @@ export function SellPage() {
     )
   }, [products.data, categoryId, search])
 
-  // Phone filter sheet: how many products sit in each category, so empty ones are obvious.
-  const categoryCounts = useMemo(() => {
-    const m = new Map<number, number>()
-    for (const p of products.data ?? []) if (p.category) m.set(p.category.id, (m.get(p.category.id) ?? 0) + 1)
-    return m
-  }, [products.data])
-  const categoryName = categoryId === null ? 'All products' : (categories.data?.find((c) => c.id === categoryId)?.name ?? 'All products')
-
   const saveLine = (line: BasketLine) => {
     setBasket((b) => (b.some((l) => l.key === line.key) ? b.map((l) => (l.key === line.key ? line : l)) : [...b, line]))
     setEditing(null)
@@ -84,7 +75,11 @@ export function SellPage() {
   return (
     <div className="pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 lg:pb-0">
       <div className="min-w-0">
-        <div className="pt-5 pb-3 sm:pt-7">
+        <div className="pt-4 pb-3 md:pt-7">
+          <div className="mb-2 flex items-baseline justify-between gap-3 md:hidden">
+            <p className="text-[11px] font-bold tracking-[0.1em] text-ink-muted uppercase">Customer</p>
+            {!customer && <span className="text-[13px] text-ink-muted">Optional</span>}
+          </div>
           <CustomerBar
             customer={customer}
             walkInName={walkInName}
@@ -94,40 +89,58 @@ export function SellPage() {
           />
         </div>
 
-        {/* Phones pin one filter control and the search, so long lists stay refinable without a scrolling chip rail. */}
-        <div className="sticky top-[calc(3rem+env(safe-area-inset-top))] z-20 -mx-4 border-b border-line-soft bg-white/95 pt-1 pb-2 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:pt-0 md:pb-3 md:backdrop-blur-none">
-          <div className="flex items-center gap-2 px-4 md:hidden">
-            <button
-              type="button"
-              onClick={() => setFiltering(true)}
-              aria-haspopup="dialog"
-              className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg bg-blush-50 pr-2.5 pl-3 text-left text-[14px] font-semibold text-plum transition select-none active:bg-blush-200"
-            >
-              <span className="truncate">{categoryName}</span>
-              <ChevronRightIcon className="size-4 flex-none rotate-90 text-ink-muted" />
-            </button>
-            <Button variant="secondary" onClick={() => setPickingRoll(true)} className="min-h-11 flex-none">
-              Fabric
-            </Button>
+        {/* Phones pin the search and the categories, so long product lists stay refinable. */}
+        <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 border-b border-line-soft bg-white/95 pt-1 pb-2 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:pt-0 md:pb-3 md:backdrop-blur-none">
+          <div className="px-4 md:hidden">
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted" />
+              <Input
+                type="search"
+                placeholder="Search products"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search products"
+                className="min-h-14 rounded-xl pr-3 pl-12 text-[15px]"
+              />
+            </div>
           </div>
-
-          <div className="hidden gap-2 pb-1 md:flex md:flex-wrap">
-            <CategoryChip active={categoryId === null} onClick={() => setCategoryId(null)}>
+          <div className="mt-2.5 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
+            <CategoryChip active={categoryId === null} onClick={() => setCategoryId(null)} className="min-h-11">
               All
             </CategoryChip>
             {categories.data?.map((c) => (
-              <CategoryChip key={c.id} active={categoryId === c.id} onClick={() => setCategoryId(c.id)}>
+              <CategoryChip key={c.id} active={categoryId === c.id} onClick={() => setCategoryId(c.id)} className="min-h-11">
                 {c.name}
               </CategoryChip>
             ))}
-            <CategoryChip active={false} onClick={() => setPickingRoll(true)}>
-              Fabric by the metre
-            </CategoryChip>
           </div>
 
-          <div className="mt-2 px-4 md:mt-3 md:px-0">
-            <Input type="search" placeholder="Search colour or type, e.g. grey blackout" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search products" />
+          <div className="hidden md:block">
+            <div className="flex flex-wrap gap-2 pb-1">
+              <CategoryChip active={categoryId === null} onClick={() => setCategoryId(null)}>
+                All
+              </CategoryChip>
+              {categories.data?.map((c) => (
+                <CategoryChip key={c.id} active={categoryId === c.id} onClick={() => setCategoryId(c.id)}>
+                  {c.name}
+                </CategoryChip>
+              ))}
+              <CategoryChip active={false} onClick={() => setPickingRoll(true)}>
+                Fabric by the metre
+              </CategoryChip>
+            </div>
+            <div className="mt-3">
+              <Input type="search" placeholder="Search colour or type, e.g. grey blackout" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search products" />
+            </div>
           </div>
+        </div>
+
+        <div className="mt-4 mb-2 flex items-baseline justify-between gap-3 md:hidden">
+          <h2 className="text-[15px] font-bold text-plum">Products</h2>
+          <button type="button" onClick={() => setPickingRoll(true)} className="inline-flex min-h-9 items-center gap-1 text-[13px] font-semibold text-rose-dark transition select-none active:opacity-70">
+            Fabric by metre
+            <ChevronRightIcon className="size-3.5" />
+          </button>
         </div>
 
         {products.error && <ErrorNotice problem={toProblem(products.error)} onRetry={() => products.refetch()} />}
@@ -136,7 +149,7 @@ export function SellPage() {
           <EmptyState title="Nothing to sell yet">Add the shop's curtains, sheers, cases and rods under Products first.</EmptyState>
         )}
 
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid gap-2 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
           {visible.map((p) => {
             const left = p.quantity - (inBasket.get(p.id) ?? 0)
             const out = p.tracks_stock && left <= 0
@@ -147,19 +160,26 @@ export function SellPage() {
                   disabled={out}
                   onClick={() => setEditing({ kind: 'product', product: p })}
                   className={cx(
-                    // A phone tile is a flat blush key, pressed with a finger; the bordered card returns from md.
-                    'flex h-full min-h-28 w-full flex-col gap-1 rounded-xl bg-blush-50 p-3 text-left transition select-none active:bg-blush-200 md:min-h-24 md:border md:border-line-soft md:bg-white md:shadow-card',
-                    out ? 'opacity-45 md:opacity-50' : 'md:hover:border-rose',
+                    // One tap target per product: its row opens the quantity and price sheet.
+                    'flex min-h-16 w-full items-center gap-3 rounded-xl border border-line-soft bg-white p-3 text-left transition select-none active:bg-blush-50 md:hover:border-rose',
+                    out && 'opacity-45',
                   )}
                 >
-                  <span className="flex items-center gap-2 text-[11px] font-semibold text-ink-muted md:text-xs">
-                    <Swatch name={p.colour?.name} />
-                    <span className="truncate">{p.category?.name}</span>
+                  <span className="grid size-12 flex-none place-items-center rounded-lg bg-blush-100 text-plum">
+                    <BoxIcon size={22} />
                   </span>
-                  <span className="line-clamp-2 text-[14px] font-semibold leading-snug text-plum md:text-base">{[p.colour?.name, p.variant].filter(Boolean).join(' · ') || p.name}</span>
-                  <span className="mt-auto flex items-end justify-between gap-1 text-[13px] md:text-sm">
-                    <span className="tabular text-ink">{p.price_cents === null ? '—' : formatKes(p.price_cents)}</span>
-                    <span className={cx('tabular text-[11px] md:text-xs', out ? 'font-bold text-danger' : 'text-ink-muted')}>{p.tracks_stock ? (out ? 'None left' : `${left} left`) : ''}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-plum">
+                      {[p.colour?.name, p.variant].filter(Boolean).join(' · ') || p.name}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[13px] text-ink-muted">
+                      {p.price_cents === null ? 'No price set' : formatKes(p.price_cents)}
+                      {' · '}
+                      <span className={out ? 'font-semibold text-danger' : undefined}>{p.tracks_stock ? (out ? 'None left' : `${left} left`) : unitNote(p.unit)}</span>
+                    </span>
+                  </span>
+                  <span aria-hidden className="grid size-11 flex-none place-items-center rounded-lg bg-blush-200 text-plum">
+                    <PlusGlyphIcon />
                   </span>
                 </button>
               </li>
@@ -178,18 +198,19 @@ export function SellPage() {
         </div>
       </aside>
 
-      {/* Phone: basket bar in thumb reach, above the tabs. */}
-      {basket.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-line-soft bg-white px-4 py-3 md:right-0 md:bottom-0 md:left-[232px] lg:hidden">
-          <Button className="min-h-12 w-full justify-between" onClick={() => setCheckout(true)}>
-            <span className="inline-flex items-center gap-2">
-              <CartIcon size={20} />
-              {basket.length} {basket.length === 1 ? 'item' : 'items'}
-            </span>
-            <span className="tabular">{formatKes(total)} · Pay</span>
+      {/* Phone: the running total stays in thumb reach, above the tabs. */}
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-line-soft bg-white px-4 py-3 md:right-0 md:bottom-0 md:left-[232px] lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[13px] text-ink-muted">Sale total</p>
+            <p className="tabular truncate text-[20px] leading-tight font-bold text-plum">{formatKes(total)}</p>
+          </div>
+          <Button className="min-h-12 flex-none px-5" disabled={basket.length === 0} onClick={() => setCheckout(true)}>
+            <CartIcon size={20} />
+            Review sale
           </Button>
         </div>
-      )}
+      </div>
 
       {checkout && (
         <CheckoutDrawer
@@ -219,35 +240,6 @@ export function SellPage() {
       )}
       {editing?.kind === 'fabric' && (
         <FabricLineEditor roll={editing.roll} line={editing.line?.kind === 'fabric' ? editing.line : undefined} onSave={saveLine} onClose={() => setEditing(null)} />
-      )}
-      {filtering && (
-        <Drawer onClose={() => setFiltering(false)} title="Filter products" description="Pick a category to narrow the grid.">
-          <nav aria-label="Product categories" className="grid gap-1">
-            <FilterOption
-              active={categoryId === null}
-              count={products.data?.length}
-              onClick={() => {
-                setCategoryId(null)
-                setFiltering(false)
-              }}
-            >
-              All products
-            </FilterOption>
-            {categories.data?.map((c) => (
-              <FilterOption
-                key={c.id}
-                active={categoryId === c.id}
-                count={categoryCounts.get(c.id) ?? 0}
-                onClick={() => {
-                  setCategoryId(c.id)
-                  setFiltering(false)
-                }}
-              >
-                {c.name}
-              </FilterOption>
-            ))}
-          </nav>
-        </Drawer>
       )}
       {pickingRoll && (
         <Drawer onClose={() => setPickingRoll(false)} title="Fabric by the metre" description="Pick the roll the fabric is cut from.">
@@ -288,60 +280,62 @@ function CustomerBar({
 }) {
   if (customer) {
     return (
-      <div className="flex items-center gap-3 rounded-xl bg-blush-50 px-3 py-2.5 md:rounded-2xl md:border md:border-rose/40 md:px-4 md:py-3">
+      <div className="flex items-center gap-2 rounded-xl border border-rose/40 bg-white py-1.5 pr-2 pl-4 md:rounded-2xl md:py-2.5 md:pr-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-ink-muted">Customer</p>
+          <p className="hidden text-xs font-semibold text-ink-muted md:block">Customer</p>
           <p className="truncate font-semibold text-plum">
             {customer.name}
             {customer.stall && <span className="font-normal text-ink-muted"> · {customer.stall}</span>}
           </p>
           {customer.owed_cents > 0 && <p className="text-xs font-semibold text-amber-800">Already owes {formatKes(customer.owed_cents)}</p>}
         </div>
-        <button type="button" onClick={onClear} aria-label="Back to walk-in" className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-muted transition select-none active:bg-blush-200 md:size-10 md:hover:bg-blush-200">
+        <button type="button" onClick={onClear} aria-label="Back to walk-in" className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-muted transition select-none active:bg-blush-100 md:size-10 md:hover:bg-blush-100">
           <XMarkIcon className="size-5" />
         </button>
       </div>
     )
   }
   return (
-    <div className="flex gap-2">
-      <Input placeholder="Walk-in (name optional)" value={walkInName} onChange={(e) => onWalkInName(e.target.value)} aria-label="Walk-in customer name" maxLength={80} />
-      <Button variant="secondary" onClick={onPick} className="flex-none">
-        Customer…
-      </Button>
-    </div>
+    <>
+      {/* Phone: one bordered field, with the saved customers one tap away. */}
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-white pr-1 transition focus-within:border-rose md:hidden">
+        <div className="relative min-w-0 flex-1">
+          <UserIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted" />
+          <Input
+            placeholder="Walk-in customer"
+            value={walkInName}
+            onChange={(e) => onWalkInName(e.target.value)}
+            aria-label="Walk-in customer name"
+            maxLength={80}
+            className="min-h-14 rounded-xl border-0 bg-transparent pr-2 pl-12 text-[15px] focus:ring-0"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={onPick}
+          aria-label="Choose a saved customer"
+          aria-haspopup="dialog"
+          className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-muted transition select-none active:bg-blush-100"
+        >
+          <ChevronRightIcon className="size-5" />
+        </button>
+      </div>
+      <div className="hidden gap-2 md:flex">
+        <Input placeholder="Walk-in (name optional)" value={walkInName} onChange={(e) => onWalkInName(e.target.value)} aria-label="Walk-in customer name" maxLength={80} />
+        <Button variant="secondary" onClick={onPick} className="flex-none">
+          Customer…
+        </Button>
+      </div>
+    </>
   )
 }
 
-/** One row in the phone category sheet: a 48px target with its product count and a tick when chosen. */
-function FilterOption({
-  active,
-  count,
-  onClick,
-  children,
-}: {
-  active: boolean
-  count?: number
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cx(
-        'flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] font-semibold transition select-none',
-        active ? 'bg-blush-200 text-plum' : 'text-plum active:bg-blush-100',
-      )}
-    >
-      <span className="truncate">{children}</span>
-      <span className="flex flex-none items-center gap-2">
-        {count !== undefined && <span className="tabular text-xs font-normal text-ink-muted">{count}</span>}
-        {active && <CheckCircleIcon className="size-5 text-rose" />}
-      </span>
-    </button>
-  )
+/** "per metre" and friends, for products that do not track stock. */
+function unitNote(unit: string) {
+  if (unit === 'm') return 'per metre'
+  if (unit === 'set') return 'per set'
+  if (unit === 'piece' || unit === 'pcs') return 'each'
+  return `per ${unit}`
 }
 
 function BasketPanel({

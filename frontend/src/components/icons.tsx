@@ -290,3 +290,40 @@ export const ClipboardIcon = (p: IconProps) => (
         <path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3" />
     </Svg>
 )
+
+export const ClockIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+    </Svg>
+)
+
+export const ArrowRightIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <path d="M5 12h14M13 6l6 6-6 6" />
+    </Svg>
+)
+
+/** A phone, for M-Pesa send money. */
+export const PhoneIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <rect x="7" y="2.5" width="10" height="19" rx="2.2" />
+        <path d="M11 18.5h2" />
+    </Svg>
+)
+
+/** A card, for paybill. */
+export const CardIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <rect x="2.5" y="5.5" width="19" height="13" rx="2" />
+        <path d="M2.5 10h19M6.5 14.5h3" />
+    </Svg>
+)
+
+/** A receipt, for money spent. */
+export const ReceiptIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <path d="M5.5 3h13v18l-2.2-1.4-2.1 1.4-2.2-1.4-2.2 1.4-2.1-1.4L5.5 21z" />
+        <path d="M9 8h6M9 12h6" />
+    </Svg>
+)

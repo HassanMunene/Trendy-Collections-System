@@ -10,7 +10,7 @@ export function RollCard({ roll }: { roll: Roll }) {
   return (
     <Link
       to={`/rolls/${roll.id}`}
-      className="block rounded-xl border border-line-soft bg-white p-3.5 transition hover:border-plum-300 hover:shadow-card"
+      className="block rounded-xl border border-line-soft bg-white p-3.5 transition select-none active:bg-blush-50 md:hover:border-plum-300 md:hover:shadow-card"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

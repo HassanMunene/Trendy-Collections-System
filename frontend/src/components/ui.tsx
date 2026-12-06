@@ -249,11 +249,11 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
   )
 }
 
-export function Swatch({ name }: { name?: string }) {
+export function Swatch({ name, className }: { name?: string; className?: string }) {
   return (
     <span
       aria-hidden
-      className="inline-block size-3.5 flex-none rounded-full border border-black/10"
+      className={cx('inline-block size-3.5 flex-none rounded-full border border-black/10', className)}
       style={{ background: swatchColour(name) }}
     />
   )

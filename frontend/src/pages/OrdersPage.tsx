@@ -7,19 +7,28 @@ import type { AccountPayment, Customer, MoneyMethod, NewOrderLine, Order, Paymen
 import { useCan } from '../auth/useMe'
 import { CustomerPicker } from '../components/CustomerPicker'
 import { Drawer } from '../components/Drawer'
-import { TrashIcon } from '../components/icons'
+import { PlusGlyphIcon, SearchIcon, TrashIcon, XMarkIcon } from '../components/icons'
 import { MethodPicker } from '../components/MethodPicker'
 import { RollPicker } from '../components/RollPicker'
 import { useToast } from '../components/toast-context'
-import { Button, DetailList, EmptyState, ErrorNotice, Field, Input, Loading, Notice, PageHeader, Pill, Select, Textarea, UnitInput } from '../components/ui'
+import { Button, DetailList, ErrorNotice, Field, Input, Loading, Notice, PageHeader, Pill, Select, Textarea, UnitInput } from '../components/ui'
 import { VoidDrawer } from '../components/VoidDrawer'
 import { cx } from '../lib/cx'
 import { useLinkedId } from '../lib/useLinkedId'
 import { CUSTOMERS_KEY, PRODUCTS_KEY, quantityLabel, useProducts } from '../lib/useCatalogue'
 import { formatDate, formatDateTime, formatKes, formatMetres, formatPhone, metresToCm, shillingsToCents } from '../lib/units'
+import { CategoryChip } from './ProductsPage'
+
+// Phone surfaces: a white panel with one hairline border, the app's card language.
+const card = 'rounded-xl border border-line-soft bg-white'
 
 const ORDERS_KEY = ['orders'] as const
 type Tab = 'active' | 'ready' | 'done'
+const TABS: [Tab, string][] = [
+  ['active', 'In progress'],
+  ['ready', 'Ready to collect'],
+  ['done', 'Done'],
+]
 
 const todayInNairobi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date())
 function addDays(date: string, days: number) {
@@ -78,42 +87,98 @@ export function OrdersPage() {
 
   return (
     <>
-      <PageHeader
-        title="Custom orders"
-        subtitle="Made-to-measure jobs: deposit, sewing, ready for collection, balance."
-        action={canTake && <Button onClick={() => setCreating(true)}>New order</Button>}
-      />
+      {/* Phones name the page in the bar, so only laptops get the page header. */}
+      <div className="hidden md:block">
+        <PageHeader
+          title="Custom orders"
+          subtitle="Made-to-measure jobs: deposit, sewing, ready for collection, balance."
+          action={canTake && <Button onClick={() => setCreating(true)}>New order</Button>}
+        />
 
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div role="tablist" aria-label="Show" className="inline-flex rounded-xl bg-blush-100 p-1">
-          {(
-            [
-              ['active', 'In progress'],
-              ['ready', 'Ready to collect'],
-              ['done', 'Done'],
-            ] as const
-          ).map(([key, label]) => (
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div role="tablist" aria-label="Show" className="inline-flex rounded-xl bg-blush-100 p-1">
+            {TABS.map(([key, label]) => (
+              <button
+                key={key}
+                role="tab"
+                type="button"
+                aria-selected={tab === key}
+                onClick={() => setTab(key)}
+                className={cx('min-h-10 rounded-lg px-3 text-sm font-semibold whitespace-nowrap', tab === key ? 'bg-white text-plum shadow-sm' : 'text-ink-muted hover:text-plum')}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <Input type="search" placeholder="Customer or order number…" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-xs" aria-label="Search orders" />
+        </div>
+      </div>
+
+      <div className="pt-4 md:hidden">
+        <div className="relative">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-muted" />
+          <Input
+            type="search"
+            placeholder="Customer or order number"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search orders"
+            className="min-h-14 rounded-xl pr-12 pl-12 text-[15px] [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search && (
             <button
-              key={key}
-              role="tab"
               type="button"
-              aria-selected={tab === key}
-              onClick={() => setTab(key)}
-              className={cx('min-h-10 rounded-lg px-3 text-sm font-semibold whitespace-nowrap', tab === key ? 'bg-white text-plum shadow-sm' : 'text-ink-muted hover:text-plum')}
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+              className="absolute inset-y-0 right-1 grid w-11 place-items-center rounded-lg text-ink-muted transition select-none active:bg-blush-100"
             >
-              {label}
+              <XMarkIcon className="size-4" />
             </button>
+          )}
+        </div>
+        <div className="mt-2.5 flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Show">
+          {TABS.map(([key, label]) => (
+            <CategoryChip key={key} active={tab === key} onClick={() => setTab(key)} className="min-h-11">
+              {label}
+            </CategoryChip>
           ))}
         </div>
-        <Input type="search" placeholder="Customer or order number…" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-xs" aria-label="Search orders" />
+      </div>
+
+      <div className="mt-3 mb-2 flex min-h-11 items-center justify-between gap-3 md:hidden">
+        <p className="text-[13px] text-ink-muted">
+          {orders.data ? `${list.length} ${list.length === 1 ? 'order' : 'orders'}` : ' '}
+        </p>
+        {canTake && (
+          <button
+            type="button"
+            onClick={() => setCreating(true)}
+            className="-mr-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1.5 text-[14px] font-semibold text-rose-dark transition select-none active:bg-blush-100"
+          >
+            <PlusGlyphIcon size={16} />
+            New order
+          </button>
+        )}
       </div>
 
       {orders.error && <ErrorNotice problem={toProblem(orders.error)} onRetry={() => orders.refetch()} />}
       {orders.isLoading && <Loading />}
       {orders.data?.length === 0 && (
-        <EmptyState title={q ? 'No order matches' : tab === 'ready' ? 'Nothing waiting for collection' : tab === 'done' ? 'No finished orders yet' : 'No orders in progress'} action={tab === 'active' && canTake && !q ? <Button onClick={() => setCreating(true)}>New order</Button> : undefined}>
-          {tab === 'active' && !q ? 'Record made-to-measure jobs here with their deposit, so nobody has to remember the balance.' : undefined}
-        </EmptyState>
+        <div className={cx(card, 'px-4 py-8 text-center')}>
+          <p className="text-[15px] font-semibold text-plum">
+            {q ? 'No order matches' : tab === 'ready' ? 'Nothing waiting for collection' : tab === 'done' ? 'No finished orders yet' : 'No orders in progress'}
+          </p>
+          {tab === 'active' && !q && (
+            <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-ink-muted">
+              Record made-to-measure jobs here with their deposit, so nobody has to remember the balance.
+            </p>
+          )}
+          {tab === 'active' && canTake && !q && (
+            <div className="mt-4 flex justify-center">
+              <Button onClick={() => setCreating(true)}>New order</Button>
+            </div>
+          )}
+        </div>
       )}
 
       <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -122,19 +187,22 @@ export function OrdersPage() {
             <button
               type="button"
               onClick={() => setOrderId(o.id)}
-              className={cx('flex h-full w-full flex-col gap-1 rounded-2xl border bg-white p-4 text-left shadow-card transition hover:bg-blush-50', o.overdue ? 'border-danger/50' : 'border-line-soft')}
+              className={cx(
+                'flex h-full w-full flex-col gap-1 rounded-xl border bg-white p-3.5 text-left transition select-none active:bg-blush-50 md:rounded-2xl md:p-4 md:shadow-card md:hover:bg-blush-50',
+                o.overdue ? 'border-danger/50' : 'border-line-soft',
+              )}
             >
               <span className="flex items-baseline justify-between gap-2">
-                <span className="truncate font-semibold text-plum">{o.customer?.name}</span>
-                <span className="text-xs text-ink-muted">{o.number}</span>
+                <span className="truncate text-[15px] font-semibold text-plum md:text-base">{o.customer?.name}</span>
+                <span className="flex-none text-[12px] text-ink-muted md:text-xs">{o.number}</span>
               </span>
-              <span className="line-clamp-2 text-sm text-ink">{o.lines?.map((l) => l.description).join(', ')}</span>
+              <span className="line-clamp-2 text-[13px] text-ink md:text-sm">{o.lines?.map((l) => l.description).join(', ')}</span>
               <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
                 <span className="flex items-center gap-1.5">
                   <Pill tone={STATUS_TONE[o.status]}>{o.status_label}</Pill>
-                  <span className={cx('text-xs', o.overdue ? 'font-bold text-danger' : 'text-ink-muted')}>{dueLabel(o)}</span>
+                  <span className={cx('text-[12px] md:text-xs', o.overdue ? 'font-bold text-danger' : 'text-ink-muted')}>{dueLabel(o)}</span>
                 </span>
-                <span className="tabular text-sm">
+                <span className="tabular text-[13px] md:text-sm">
                   {o.balance_cents > 0 ? <span className="font-semibold text-amber-800">Balance {formatKes(o.balance_cents)}</span> : <span className="text-ink-muted">{formatKes(o.total_cents)}</span>}
                 </span>
               </span>

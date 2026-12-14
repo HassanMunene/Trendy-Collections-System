@@ -17,6 +17,7 @@ PHP and Composer are installed. Composer cannot reach Packagist from this Codex 
 5. [Build plan](05-BUILD-PLAN.md): recommended stack, phases, timeline, and launch checklist.
 6. [Questions for Mum](06-DISCOVERY-QUESTIONS.md): short decisions to validate before development.
 7. [Order-centred redesign](07-ORDER-CENTRED-REDESIGN.md): comparison with specialist systems, the missing workflow, screens, data changes and acceptance example.
+8. [Mobile-first rebuild](10-MOBILE-REBUILD.md): rebuilding the frontend phone first, the 6-item screen map that replaces the 17-item menu, phases and the desktop app.
 
 ## The central idea
 

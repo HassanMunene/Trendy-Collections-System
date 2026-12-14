@@ -23,7 +23,7 @@ export function AppShell() {
 
   if (wide) {
     return (
-      <div className="flex h-dvh" style={{ '--bottom-inset': '0px' } as CSSProperties}>
+      <div className="flex h-dvh" style={{ '--bottom-inset': '0px', '--bottom-overhang': '0px' } as CSSProperties}>
         <Rail sections={sections} pathname={pathname} />
         <div className="min-w-0 flex-1 overflow-y-auto">
           <Outlet />
@@ -33,7 +33,10 @@ export function AppShell() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col pb-[var(--bottom-inset)]" style={{ '--bottom-inset': 'calc(var(--spacing-tabbar) + env(safe-area-inset-bottom))' } as CSSProperties}>
+    // --bottom-overhang: how far the raised Sell button rises above the tab bar.
+    <div
+      className="flex min-h-dvh flex-col pb-[var(--bottom-inset)]"
+      style={{ '--bottom-inset': 'calc(var(--spacing-tabbar) + env(safe-area-inset-bottom))', '--bottom-overhang': '1.5rem' } as CSSProperties}>
       <Outlet />
       <TabBar tabs={phoneTabs(sections)} pathname={pathname} />
     </div>

@@ -58,7 +58,8 @@ export function Screen({
 
       {bottom && (
         // --bottom-inset is set by the shell: the tab bar's height on a phone, 0 on a laptop.
-        <div className="sticky bottom-[var(--bottom-inset,0px)] z-20 border-t border-line-soft bg-white/95 px-4 py-3 backdrop-blur-md">{bottom}</div>
+        // --bottom-overhang keeps its buttons clear of the raised Sell button on a phone.
+        <div className="sticky bottom-[var(--bottom-inset,0px)] z-20 border-t border-line-soft bg-white/95 px-4 pt-3 pb-[calc(0.75rem+var(--bottom-overhang,0px))] backdrop-blur-md">{bottom}</div>
       )}
     </div>
   )

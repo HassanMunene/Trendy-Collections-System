@@ -24,6 +24,7 @@ import { Route as AppWorkroomRouteImport } from './routes/_app/workroom'
 import { Route as AppSettingsAuditRouteImport } from './routes/_app/settings/audit'
 import { Route as AppSettingsStaffRouteImport } from './routes/_app/settings/staff'
 import { Route as AppSettingsSuppliersRouteImport } from './routes/_app/settings/suppliers'
+import { Route as AppDayBookSalesSaleIdRouteImport } from './routes/_app/day-book.sales.$saleId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -99,6 +100,11 @@ const AppSettingsSuppliersRoute = AppSettingsSuppliersRouteImport.update({
   path: '/settings/suppliers',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDayBookSalesSaleIdRoute = AppDayBookSalesSaleIdRouteImport.update({
+  id: '/sales/$saleId',
+  path: '/sales/$saleId',
+  getParentRoute: () => AppDayBookRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -106,7 +112,7 @@ export interface FileRoutesByFullPath {
   '/set-pin': typeof SetPinRoute
   '/account': typeof AppAccountRoute
   '/customers': typeof AppCustomersRoute
-  '/day-book': typeof AppDayBookRoute
+  '/day-book': typeof AppDayBookRouteWithChildren
   '/more': typeof AppMoreRoute
   '/reports': typeof AppReportsRoute
   '/sell': typeof AppSellRoute
@@ -115,13 +121,14 @@ export interface FileRoutesByFullPath {
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/staff': typeof AppSettingsStaffRoute
   '/settings/suppliers': typeof AppSettingsSuppliersRoute
+  '/day-book/sales/$saleId': typeof AppDayBookSalesSaleIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/set-pin': typeof SetPinRoute
   '/account': typeof AppAccountRoute
   '/customers': typeof AppCustomersRoute
-  '/day-book': typeof AppDayBookRoute
+  '/day-book': typeof AppDayBookRouteWithChildren
   '/more': typeof AppMoreRoute
   '/reports': typeof AppReportsRoute
   '/sell': typeof AppSellRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/staff': typeof AppSettingsStaffRoute
   '/settings/suppliers': typeof AppSettingsSuppliersRoute
+  '/day-book/sales/$saleId': typeof AppDayBookSalesSaleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -139,7 +147,7 @@ export interface FileRoutesById {
   '/set-pin': typeof SetPinRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/customers': typeof AppCustomersRoute
-  '/_app/day-book': typeof AppDayBookRoute
+  '/_app/day-book': typeof AppDayBookRouteWithChildren
   '/_app/more': typeof AppMoreRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/sell': typeof AppSellRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/_app/settings/audit': typeof AppSettingsAuditRoute
   '/_app/settings/staff': typeof AppSettingsStaffRoute
   '/_app/settings/suppliers': typeof AppSettingsSuppliersRoute
+  '/_app/day-book/sales/$saleId': typeof AppDayBookSalesSaleIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/settings/audit'
     | '/settings/staff'
     | '/settings/suppliers'
+    | '/day-book/sales/$saleId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/settings/audit'
     | '/settings/staff'
     | '/settings/suppliers'
+    | '/day-book/sales/$saleId'
   id:
     | '__root__'
     | '/_app'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/_app/settings/audit'
     | '/_app/settings/staff'
     | '/_app/settings/suppliers'
+    | '/_app/day-book/sales/$saleId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -315,13 +327,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsSuppliersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/day-book/sales/$saleId': {
+      id: '/_app/day-book/sales/$saleId'
+      path: '/sales/$saleId'
+      fullPath: '/day-book/sales/$saleId'
+      preLoaderRoute: typeof AppDayBookSalesSaleIdRouteImport
+      parentRoute: typeof AppDayBookRoute
+    }
   }
 }
+
+interface AppDayBookRouteChildren {
+  AppDayBookSalesSaleIdRoute: typeof AppDayBookSalesSaleIdRoute
+}
+
+const AppDayBookRouteChildren: AppDayBookRouteChildren = {
+  AppDayBookSalesSaleIdRoute: AppDayBookSalesSaleIdRoute,
+}
+
+const AppDayBookRouteWithChildren = AppDayBookRoute._addFileChildren(
+  AppDayBookRouteChildren,
+)
 
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppCustomersRoute: typeof AppCustomersRoute
-  AppDayBookRoute: typeof AppDayBookRoute
+  AppDayBookRoute: typeof AppDayBookRouteWithChildren
   AppMoreRoute: typeof AppMoreRoute
   AppReportsRoute: typeof AppReportsRoute
   AppSellRoute: typeof AppSellRoute
@@ -336,7 +367,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppCustomersRoute: AppCustomersRoute,
-  AppDayBookRoute: AppDayBookRoute,
+  AppDayBookRoute: AppDayBookRouteWithChildren,
   AppMoreRoute: AppMoreRoute,
   AppReportsRoute: AppReportsRoute,
   AppSellRoute: AppSellRoute,

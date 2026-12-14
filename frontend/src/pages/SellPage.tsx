@@ -4,6 +4,7 @@ import { toProblem, type ApiProblem } from '../api/client'
 import { api } from '../api/endpoints'
 import type { Customer, PaymentMethod, Roll, Sale, SaleBody, StockItem } from '../api/types'
 import { CustomerPicker } from '../components/CustomerPicker'
+import { PrintReceiptButton } from '../components/PrintReceiptButton'
 import { Drawer } from '../components/Drawer'
 import { BoxIcon, CartIcon, ChevronRightIcon, MinusIcon, PlusGlyphIcon, SearchIcon, TrashIcon, UserIcon, XMarkIcon } from '../components/icons'
 import { RollPicker } from '../components/RollPicker'
@@ -791,9 +792,12 @@ function ReceiptDrawer({ sale, onClose }: { sale: Sale; onClose: () => void }) {
       title={`Sale ${sale.number}`}
       description={sale.customer ? sale.customer.name : sale.customer_name || 'Walk-in customer'}
       footer={
-        <Button onClick={onClose} className="w-full sm:w-auto">
-          Next customer
-        </Button>
+        <>
+          <PrintReceiptButton sale={sale} />
+          <Button onClick={onClose} className="w-full sm:w-auto">
+            Next customer
+          </Button>
+        </>
       }
     >
       <div className="grid gap-4">

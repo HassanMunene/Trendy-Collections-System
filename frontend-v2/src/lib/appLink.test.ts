@@ -8,7 +8,8 @@ describe('appLink', () => {
   })
 
   it('sends screens not rebuilt yet to their section', () => {
-    expect(appLink('/orders?order=3')).toBe('/workroom')
+    expect(appLink('/orders?order=3')).toBe('/workroom/orders/3')
+    expect(appLink('/orders?show=ready')).toBe('/workroom?show=ready')
     expect(appLink('/approvals?approval=9')).toBe('/customers/approvals/9')
     expect(appLink('/approvals')).toBe('/customers?tab=approvals')
     expect(appLink('/products?show=low')).toBe('/stock?show=low')

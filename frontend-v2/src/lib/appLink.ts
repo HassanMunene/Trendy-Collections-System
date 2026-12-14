@@ -12,8 +12,11 @@ export function appLink(link: string): string {
       const query = date ? `?date=${encodeURIComponent(date)}` : ''
       return sale ? `/day-book/sales/${encodeURIComponent(sale)}${query}` : `/day-book${query}`
     }
-    case '/orders':
-      return '/workroom'
+    case '/orders': {
+      const id = params.get('order')
+      if (id) return `/workroom/orders/${encodeURIComponent(id)}`
+      return params.get('show') === 'ready' ? '/workroom?show=ready' : '/workroom'
+    }
     case '/approvals': {
       const id = params.get('approval')
       return id ? `/customers/approvals/${encodeURIComponent(id)}` : '/customers?tab=approvals'

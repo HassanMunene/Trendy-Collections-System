@@ -84,10 +84,27 @@ Onboarding waits for the rebuild: staff start on the new app, never the old one.
 
 - [x] **0. Prepare.** `frontend-v2/` (React, TanStack Router and Query, Tailwind), the shell, offline banner, update prompt, receipt printing carried over.
 - [x] **Sign in with phone number and a 4-digit PIN** (decided 14 Dec 2026), like M-Pesa and Duka Flow. Usernames and passwords are gone. The owner gives a temporary PIN; the person chooses their own on first sign-in. Easy PINs (1234, 0000, ...) are refused. Five wrong PINs lock that phone number for 15 minutes from any device; the owner's *Reset PIN* lifts it. The device remembers the last person, so they go straight to the PIN pad.
-- [ ] **Week 1: Home, Sell, Day book.** Payments, expenses, cash count, voids, receipts.
-- [ ] **Week 2: Stock, Customers.** Products, fabric with rolls, receive, count corrections; debts, account payments, returns, goods on approval.
-- [ ] **Week 3: Workroom, Reports, Settings.** Sewing into stock, custom orders; reports; staff (add, reset PIN), suppliers, audit log.
+- [x] **Week 1: Home, Sell, Day book.** Payments, expenses, cash count, voids, receipts.
+- [x] **Week 2: Stock, Customers.** Products, fabric with rolls, receive, count corrections; debts, account payments, returns, goods on approval.
+- [x] **Week 3: Workroom, Reports, Settings.** Sewing into stock, custom orders; reports; staff (add, reset PIN), suppliers, audit log.
 - [ ] **Week 4: try it for real, then switch.** Mum and staff use it on their phones and the counter computer; fix what they trip on; delete the old `frontend/`.
+
+### Where we left off (14 Dec 2026)
+
+Weeks 1 to 3 are built and committed on `feat/mobile-rebuild`. Every screen in `frontend-v2/` is real; nothing is "coming soon".
+
+Next, week 4:
+
+1. Give Aziza and Hassan PINs: More → Staff and roles → Reset PIN.
+2. Set `SUPERADMIN_PHONE` and `SUPERADMIN_PIN` on the live server.
+3. Deploy `frontend-v2`, install it from Edge on the counter computer, and print a test receipt.
+4. Mum and staff use it for a few days; fix what they trip on.
+5. Switch over and delete the old `frontend/`.
+
+Not yet tried in a browser: cancelling an order, voiding an order payment, adding or editing staff, editing a role, the suppliers screen.
+Small annoyance: on a computer the Sewing tab shows an empty right-hand panel, because batches have no detail screen.
+
+To run it locally: `php artisan serve --port=8010` in `backend/`, `npx vite` in `frontend-v2/` (http://localhost:5181). The local test owner's phone and PIN are `DEV_OWNER_PHONE` and `DEV_OWNER_PIN` in `backend/.env`.
 
 ## 6. API checks along the way
 

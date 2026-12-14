@@ -97,7 +97,8 @@ function Home() {
               {data.work.map((o) => (
                 <LinkRow
                   key={o.id}
-                  to="/workroom"
+                  to="/workroom/orders/$orderId"
+                  params={{ orderId: String(o.id) }}
                   title={o.customer ?? o.number}
                   subtitle={o.items}
                   trailing={

@@ -174,6 +174,21 @@ class StaffTest extends TestCase
         $this->assertSame(0, User::where('phone', '254711222555')->count());
     }
 
+    public function test_set_pin_command_gives_an_existing_account_a_temporary_pin(): void
+    {
+        $owner = User::factory()->create(['phone' => '254711222333', 'password' => 'an-old-password', 'must_change_pin' => false]);
+
+        $this->artisan('trendy:set-pin', ['phone' => '0711 222 333', '--pin' => '4826'])->assertSuccessful();
+
+        $owner->refresh();
+        $this->assertTrue(Hash::check('4826', $owner->password));
+        $this->assertTrue($owner->must_change_pin);
+
+        $this->artisan('trendy:set-pin', ['phone' => '0711222333', '--pin' => '1234'])->assertFailed();
+        $this->artisan('trendy:set-pin', ['phone' => '0799999999', '--pin' => '4826'])->assertFailed();
+        $this->assertTrue(Hash::check('4826', $owner->fresh()->password));
+    }
+
     public function test_ensure_superadmin_command_creates_it_from_config_once(): void
     {
         config([

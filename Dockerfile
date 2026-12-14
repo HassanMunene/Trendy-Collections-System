@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
 # ---------------------------------------------------------------------------
-# 1. Build the React frontend into static files (served by nginx)
+# 1. Build the mobile-first React app (frontend-v2) into static files (served by nginx)
 # ---------------------------------------------------------------------------
 FROM node:22-alpine AS frontend
 WORKDIR /app
-COPY frontend/package.json frontend/package-lock.json ./
+COPY frontend-v2/package.json frontend-v2/package-lock.json ./
 RUN npm ci
-COPY frontend/ ./
+COPY frontend-v2/ ./
 RUN npm run build
 
 # ---------------------------------------------------------------------------

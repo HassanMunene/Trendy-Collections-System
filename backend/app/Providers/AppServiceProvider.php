@@ -42,13 +42,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-reports', fn (User $u) => RolePermissions::allows($u, Permission::VIEW_REPORTS));
         Gate::define('view-audit', fn (User $u) => RolePermissions::allows($u, Permission::VIEW_AUDIT));
 
-        RateLimiter::for('login', function (Request $request) {
-            $login = mb_strtolower((string) $request->input('login'));
-
-            return [
-                Limit::perMinute(5)->by('login:'.$login.'|'.$request->ip()),
-                Limit::perMinute(30)->by('login-ip:'.$request->ip()),
-            ];
-        });
+        // A per-device cap on sign-in attempts. Wrong PINs are also counted per phone number,
+        // from any device, in AuthController::login.
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(30)->by('login-ip:'.$request->ip()));
     }
 }

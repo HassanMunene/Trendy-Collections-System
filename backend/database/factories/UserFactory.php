@@ -11,18 +11,20 @@ use Illuminate\Support\Str;
 /** @extends Factory<User> */
 class UserFactory extends Factory
 {
-    protected static ?string $password;
+    /** Every factory user signs in with this PIN unless a test gives another. */
+    public const PIN = '5091';
+
+    protected static ?string $pinHash;
 
     public function definition(): array
     {
         return [
             'name' => fake()->name(),
-            'username' => fake()->unique()->userName(),
-            'phone' => null,
+            'phone' => '2547'.fake()->unique()->numerify('########'),
             'role' => Role::Cashier->value,
             'active' => true,
-            'must_change_password' => false,
-            'password' => static::$password ??= Hash::make('password'),
+            'must_change_pin' => false,
+            'password' => static::$pinHash ??= Hash::make(self::PIN),
             'remember_token' => Str::random(10),
         ];
     }

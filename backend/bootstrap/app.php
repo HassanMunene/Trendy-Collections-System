@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\EnsurePinChanged;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sanctum cookie sessions for our own React app (same site, no tokens in the browser).
         $middleware->statefulApi();
         $middleware->alias([
-            'password.changed' => EnsurePasswordChanged::class,
+            'pin.changed' => EnsurePinChanged::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

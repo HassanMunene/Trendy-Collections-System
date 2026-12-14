@@ -40,9 +40,9 @@ class CustomRoleTest extends TestCase
 
         $worker = $this->spa()->actingAs($owner)->postJson('/api/staff', [
             'name' => 'Halima Said',
-            'username' => 'halima',
+            'phone' => '0744 555 666',
             'role' => $key,
-            'password' => 'secret-123',
+            'pin' => '3907',
         ])->assertCreated()
             ->assertJsonPath('data.role', 'stock_keeper')
             ->assertJsonPath('data.role_label', 'Stock keeper')
@@ -108,14 +108,14 @@ class CustomRoleTest extends TestCase
 
         $worker = $this->userWith(Role::Cashier);
         $this->spa()->actingAs($owner)->patchJson("/api/staff/{$worker->id}", [
-            'name' => $worker->name, 'username' => $worker->username, 'role' => $key,
+            'name' => $worker->name, 'phone' => $worker->phone, 'role' => $key,
         ])->assertOk();
 
         $this->spa()->actingAs($owner)->deleteJson("/api/roles/{$key}")
             ->assertStatus(422)->assertJsonValidationErrors('role');
 
         $this->spa()->actingAs($owner)->patchJson("/api/staff/{$worker->id}", [
-            'name' => $worker->name, 'username' => $worker->username, 'role' => Role::Cashier->value,
+            'name' => $worker->name, 'phone' => $worker->phone, 'role' => Role::Cashier->value,
         ])->assertOk();
 
         $this->spa()->actingAs($owner)->deleteJson("/api/roles/{$key}")->assertOk();

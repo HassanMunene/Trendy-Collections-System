@@ -21,7 +21,7 @@ class AuditEventResource extends JsonResource
             'actor' => $this->actor ? [
                 'id' => $this->actor->id,
                 'name' => $this->actor->name,
-                'username' => $this->actor->username,
+                'phone' => $this->actor->phone,
                 'role' => $this->actor->role,
                 'is_superadmin' => $this->actor->is_superadmin,
                 'avatar_url' => $this->actor->avatar_path ? Storage::disk('public')->url($this->actor->avatar_path) : null,

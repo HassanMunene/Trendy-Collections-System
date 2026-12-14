@@ -23,7 +23,7 @@ composer install
 cp .env.example .env          # first time only; then set DB_PASSWORD=trendy_local_dev
 php artisan key:generate      # first time only
 php artisan migrate --seed    # tables + starting lists of colours, materials, etc.
-php artisan trendy:create-owner              # your account (asks questions)
+php artisan trendy:create-owner              # your account: name, phone number, 4-digit PIN
 php artisan serve --host=127.0.0.1 --port=8010
 
 # 3. App on http://localhost:5180 (new terminal)
@@ -49,7 +49,7 @@ cd frontend && npm test && npm run lint && npm run build
 - Lengths are whole **centimetres**, money is whole **cents** (KES). Never floats.
 - A roll's balance only changes through `App\Services\StockLedger`, inside a transaction, with the roll row locked.
   The database rejects negative balances and refuses any edit or delete of stock movements, corrections or audit events.
-- Every staff member has their own login; every change records who made it. Temporary passwords must be changed on first sign-in.
+- Every staff member signs in with their own phone number and 4-digit PIN; every change records who made it. A temporary PIN from the owner must be changed on first sign-in. Five wrong PINs lock that phone number for 15 minutes, from any device.
 - Purchase costs and suppliers are visible to owner/manager only.
 
 Who can do what is defined in `backend/app/Providers/AppServiceProvider.php` (gates) and mirrored in the `permissions` the API sends to the app.

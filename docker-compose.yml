@@ -21,9 +21,8 @@ services:
       APP_URL: ${APP_URL:-http://localhost:8080}
       # Bootstrap superadmin, created on first start if absent (see trendy:ensure-superadmin)
       SUPERADMIN_NAME: ${SUPERADMIN_NAME:-Super Admin}
-      SUPERADMIN_USERNAME: ${SUPERADMIN_USERNAME:-superadmin}
-      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:?SUPERADMIN_PASSWORD is required - set an 8+ character password}
-      SUPERADMIN_PHONE: ${SUPERADMIN_PHONE:-}
+      SUPERADMIN_PHONE: ${SUPERADMIN_PHONE:?SUPERADMIN_PHONE is required - the superadmin signs in with it}
+      SUPERADMIN_PIN: ${SUPERADMIN_PIN:?SUPERADMIN_PIN is required - a 4-digit PIN that is not easy to guess}
       LOG_CHANNEL: stderr
       LOG_LEVEL: warning
       DB_CONNECTION: pgsql

@@ -15,36 +15,36 @@ class ProfileTest extends TestCase
 
     public function test_a_user_edits_their_own_details(): void
     {
-        $user = $this->userWith(Role::Cashier, ['name' => 'Amina', 'username' => 'amina', 'phone' => null]);
+        $user = $this->userWith(Role::Cashier, ['name' => 'Amina', 'phone' => '254700000009']);
 
         $this->spa()->actingAs($user)->patchJson('/api/me', [
             'name' => 'Amina Hassan',
-            'username' => 'amina.h',
             'phone' => '0712 345 678',
         ])->assertOk()
             ->assertJsonPath('data.name', 'Amina Hassan')
-            ->assertJsonPath('data.username', 'amina.h')
             ->assertJsonPath('data.phone', '254712345678');
 
-        $this->assertDatabaseHas('users', ['id' => $user->id, 'username' => 'amina.h']);
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'phone' => '254712345678']);
         $this->assertDatabaseHas('audit_events', ['action' => 'profile.updated', 'actor_id' => $user->id]);
     }
 
-    public function test_username_and_phone_must_stay_unique(): void
+    public function test_phone_must_stay_unique_and_cannot_be_removed(): void
     {
-        User::factory()->create(['username' => 'taken', 'phone' => '254700000001']);
+        User::factory()->create(['phone' => '254700000001']);
         $user = $this->userWith(Role::Owner);
 
         $this->spa()->actingAs($user)->patchJson('/api/me', [
             'name' => 'Someone',
-            'username' => 'taken',
             'phone' => '254700000001',
-        ])->assertStatus(422)->assertJsonValidationErrors(['username', 'phone']);
+        ])->assertStatus(422)->assertJsonValidationErrors(['phone']);
 
-        // Keeping your own username and phone is not a clash.
+        // The phone number is how you sign in.
+        $this->spa()->actingAs($user)->patchJson('/api/me', ['name' => 'Someone', 'phone' => ''])
+            ->assertStatus(422)->assertJsonValidationErrors(['phone']);
+
+        // Keeping your own phone is not a clash.
         $this->spa()->actingAs($user)->patchJson('/api/me', [
             'name' => 'Someone Else',
-            'username' => $user->username,
             'phone' => $user->phone,
         ])->assertOk();
     }
@@ -89,7 +89,7 @@ class ProfileTest extends TestCase
 
     public function test_guests_cannot_edit_a_profile(): void
     {
-        $this->spa()->patchJson('/api/me', ['name' => 'Ghost', 'username' => 'ghost'])->assertUnauthorized();
+        $this->spa()->patchJson('/api/me', ['name' => 'Ghost', 'phone' => '0712345678'])->assertUnauthorized();
         $this->spa()->post('/api/me/avatar')->assertUnauthorized();
     }
 

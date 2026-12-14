@@ -20,22 +20,21 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $request->merge([
-            'username' => is_string($request->input('username')) ? trim($request->input('username')) : $request->input('username'),
             'phone' => Phone::normalize($request->input('phone')) ?? $request->input('phone'),
         ]);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')->ignore($user)],
-            'phone' => ['nullable', 'string', 'regex:/^254[17]\d{8}$/', Rule::unique('users', 'phone')->ignore($user)],
+            // Your phone number is how you sign in, so it can change but not be removed.
+            'phone' => ['required', 'string', 'regex:/^254[17]\d{8}$/', Rule::unique('users', 'phone')->ignore($user)],
         ], [
-            'username.regex' => 'Use letters, numbers, dots, dashes or underscores only.',
             'phone.regex' => 'Enter a Kenyan mobile number like 0712 345 678.',
+            'phone.unique' => 'Another account already uses this phone number.',
         ]);
 
-        $before = $user->only(['name', 'username', 'phone']);
+        $before = $user->only(['name', 'phone']);
         $user->update($data);
-        Audit::record($user, 'profile.updated', $user, ['before' => $before, 'after' => $user->only(['name', 'username', 'phone'])]);
+        Audit::record($user, 'profile.updated', $user, ['before' => $before, 'after' => $user->only(['name', 'phone'])]);
 
         return response()->json(['data' => UserResource::me($user)]);
     }

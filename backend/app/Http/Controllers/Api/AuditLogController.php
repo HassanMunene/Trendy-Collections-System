@@ -69,7 +69,7 @@ class AuditLogController extends Controller
             $inner->where('action', 'ilike', $like)
                 ->orWhere('entity_type', 'ilike', $like)
                 ->orWhereRaw('details::text ilike ?', [$like])
-                ->orWhereHas('actor', fn (Builder $actor) => $actor->where('name', 'ilike', $like)->orWhere('username', 'ilike', $like));
+                ->orWhereHas('actor', fn (Builder $actor) => $actor->where('name', 'ilike', $like)->orWhere('phone', 'ilike', $like));
         });
     }
 }

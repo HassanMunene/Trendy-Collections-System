@@ -76,18 +76,18 @@ From the `lg` breakpoint the bottom bar becomes a sidebar with the same 6 items 
 - [ ] **Roles:** are three fixed roles enough (Owner, Cashier, Tailor)? If so, hide the custom role and permission editor (`RolePermissionsPanel`) in Settings and keep the backend gates.
 - [ ] **Superadmin:** is anyone besides Mum overseeing the shop? If not, the superadmin oversight dashboard can wait.
 
-## 5. Phases
+## 5. Phases: the full rebuild in 4 weeks
 
-Each phase ends with the screens working on a real phone against the real API.
+Onboarding waits for the rebuild: staff start on the new app, never the old one. Each week ends with its screens working on a real phone and on the counter computer, against the real API.
 
-- [ ] **0. Prepare.** Tag `v1-desktop`. Scaffold `frontend-v2/` with the stack above, the shell (header, bottom bar, sidebar at `lg`), login, set password, offline banner and update prompt.
-- [ ] **1. Sell + Day book.** Most of the daily work. Includes payments, voids, expenses and cash count.
-- [ ] **2. Stock.** Products, Fabric with rolls inside, Supplies, Receive, count corrections.
-- [ ] **3. Customers.** Debts, account payments, returns, goods on approval.
-- [ ] **4. Workroom.** Sewing into stock, custom orders with deposits and balances.
-- [ ] **5. Reports + Settings.** Reports under Day book; Staff & roles, Suppliers, Audit log, My account.
-- [ ] **6. Switch over.** Staff use only the new app for a week, then delete the old `frontend/`.
-- [ ] **7. Desktop app.** See section 7.
+**The rule:** screens never use `md:`/`lg:` classes. Only three layout pieces know the screen width: `AppShell` (bottom tab bar on a phone, side rail on a computer), `SplitView` (list and detail side by side on a computer) and `Sheet` (bottom sheet on a phone, centered dialog on a computer). A screen built for the phone is then right on the computer for free.
+
+- [x] **0. Prepare.** `frontend-v2/` (React, TanStack Router and Query, Tailwind), the shell, offline banner, update prompt, receipt printing carried over.
+- [x] **Sign in with phone number and a 4-digit PIN** (decided 14 Dec 2026), like M-Pesa and Duka Flow. Usernames and passwords are gone. The owner gives a temporary PIN; the person chooses their own on first sign-in. Easy PINs (1234, 0000, ...) are refused. Five wrong PINs lock that phone number for 15 minutes from any device; the owner's *Reset PIN* lifts it. The device remembers the last person, so they go straight to the PIN pad.
+- [ ] **Week 1: Home, Sell, Day book.** Payments, expenses, cash count, voids, receipts.
+- [ ] **Week 2: Stock, Customers.** Products, fabric with rolls, receive, count corrections; debts, account payments, returns, goods on approval.
+- [ ] **Week 3: Workroom, Reports, Settings.** Sewing into stock, custom orders; reports; staff (add, reset PIN), suppliers, audit log.
+- [ ] **Week 4: try it for real, then switch.** Mum and staff use it on their phones and the counter computer; fix what they trip on; delete the old `frontend/`.
 
 ## 6. API checks along the way
 
@@ -128,29 +128,23 @@ Shop name and phone · sale number (`sales.number`) · date and time · each lin
 
 ### Shared computers
 
-- One Windows user account for the shop; each staff member signs into **Trendy** with their own login.
-- **Turn off password saving in Edge** (Settings → Profiles → Passwords → *Offer to save passwords* off) and delete any saved Trendy password. Otherwise anyone at the counter can sign in as someone else, and "served by" and the audit log stop being true.
-- Later (rebuild): quick switch with a personal PIN, like Duka Flow's `pin-pad`, so handing over takes seconds.
+- One Windows user account for the shop; each staff member signs into **Trendy** with their own phone number and PIN.
+- Handing over takes seconds: sign out, tap *Not you?*, type your number and PIN. Edge never offers to save a PIN typed on the keypad, so nobody can sign in as someone else by accident and "served by" and the audit log stay true.
 
-## 8. Onboarding in 2 weeks (before the rebuild)
+## 8. Onboarding (after the rebuild, about 4 weeks)
 
-The rebuild will not be ready in 2 weeks. Staff start on the **current** app, installed on the counter computers and phones; the rebuild reaches every device later through the normal update.
-
-**Week 1: app**
-- [x] Remove the portrait lock from `manifest.webmanifest` so the app fits laptop screens.
-- [ ] Commit the work in progress (`AppShell.tsx`, `sw.js`).
-- [x] Receipt printing (section 7), with an 80 mm print layout: "Print receipt" after a sale, "Print copy" on any sale in the Day book.
-- [ ] Fix the worst phone problems on Sell and Day book only.
+**Before**
 - [ ] Confirm database backups run and a restore has been tried once.
+- [ ] Set `SUPERADMIN_PHONE` and `SUPERADMIN_PIN` on the server (the old username and password settings are gone).
+- [ ] Add every staff member with their phone number and a temporary PIN.
 
-**Week 1: devices**
+**Devices**
 - [ ] Buy the printer; install its driver on the counter computer(s).
 - [ ] Install the app from Edge on each computer and phone; add `--kiosk-printing` to the computer shortcuts.
-- [ ] Turn off password saving in Edge.
-- [ ] Create a login for every staff member.
 - [ ] Have a phone hotspot ready as backup internet; sales need a connection.
 
-**Week 2: people**
+**People**
+- [ ] Each person signs in once and chooses their own PIN.
 - [ ] Train staff on Sell, Day book, receipts and signing out.
 - [ ] Run alongside the paper sales book for a few days; compare Day book totals with the book every evening.
 - [ ] Stop the paper book once the totals agree.

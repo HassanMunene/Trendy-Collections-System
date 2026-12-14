@@ -17,14 +17,13 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'username' => $this->username,
             'phone' => $this->phone,
             'avatar_url' => $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null,
             'role' => $this->role,
             'role_label' => RoleCatalog::label($this->role),
             'is_superadmin' => $this->is_superadmin,
             'active' => $this->active,
-            'must_change_password' => $this->must_change_password,
+            'must_change_pin' => $this->must_change_pin,
             'last_login_at' => $this->last_login_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

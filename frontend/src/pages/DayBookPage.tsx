@@ -7,6 +7,8 @@ import { api } from '../api/endpoints'
 import type { AccountPayment, DayBook, Expense, PaymentMethod, Sale } from '../api/types'
 import { CashCountDrawer } from '../components/CashCountDrawer'
 import { ExpenseDrawer } from '../components/ExpenseDrawer'
+import { PrintReceiptButton } from '../components/PrintReceiptButton'
+import { useCanPrintReceipts } from '../lib/useCanPrintReceipts'
 import { ReturnDrawer } from '../components/ReturnDrawer'
 import { VoidDrawer } from '../components/VoidDrawer'
 import { useCan } from '../auth/useMe'
@@ -378,11 +380,13 @@ export function DayBookPage() {
 function SaleDrawer({ sale: initial, onClose }: { sale: Sale; onClose: () => void }) {
   const canVoid = useCan('void_sales')
   const canReturn = useCan('take_returns')
+  const canPrint = useCanPrintReceipts()
   const [sale, setSale] = useState(initial)
   const [voiding, setVoiding] = useState(false)
   const [returning, setReturning] = useState(false)
   const hasReturns = (sale.returns?.length ?? 0) > 0
   const canBeReturned = sale.status === 'posted' && (sale.lines ?? []).some((l) => l.kind === 'product' && (l.quantity ?? 0) > l.returned_quantity)
+  const canBeVoided = canVoid && sale.status === 'posted' && !hasReturns && !sale.approval
 
   if (returning) {
     return (
@@ -407,14 +411,15 @@ function SaleDrawer({ sale: initial, onClose }: { sale: Sale; onClose: () => voi
       title={`Sale ${sale.number}`}
       description={`${saleName(sale)} · ${formatDateTime(sale.created_at)}`}
       footer={
-        (canReturn && canBeReturned) || (canVoid && sale.status === 'posted' && !hasReturns && !sale.approval) ? (
+        canPrint || (canReturn && canBeReturned) || canBeVoided ? (
           <>
+            <PrintReceiptButton sale={sale} copy className="mr-auto" />
             {canReturn && canBeReturned && (
               <Button variant="secondary" onClick={() => setReturning(true)}>
                 Goods came back
               </Button>
             )}
-            {canVoid && sale.status === 'posted' && !hasReturns && !sale.approval && (
+            {canBeVoided && (
               <Button variant="danger" onClick={() => setVoiding(true)}>
                 Void this sale
               </Button>

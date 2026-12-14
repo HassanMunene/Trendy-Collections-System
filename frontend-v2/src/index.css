@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+
+/*
+ * Trendy Collections, phone first.
+ *
+ * THE RULE: screens never use md:/lg:/xl: classes. A screen is designed once, for a phone.
+ * Only three components know a laptop exists:
+ *   - AppShell   bottom tab bar on a phone, side rail on a laptop
+ *   - SplitView  list and opened item side by side on a laptop
+ *   - Sheet      bottom sheet on a phone, centred dialog on a laptop
+ * If a screen looks wrong on a laptop, fix it in one of those, not with a breakpoint.
+ */
+
+@theme {
+  /* The phone's own font: the app should feel like the phone, not like a website. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-plum: #43253a;
+  --color-plum-700: #5c424c;
+  --color-rose: #a53e68;
+  --color-rose-dark: #8a2f54;
+  --color-rose-soft: #f6e4ec;
+  --color-blush-50: #fbf8f9;
+  --color-blush-100: #f6f2f4;
+  --color-blush-200: #f1e8ec;
+  --color-blush-300: #e8d6de;
+  --color-ink: #301e25;
+  --color-ink-muted: #6f5d65;
+  --color-ink-faint: #a3939a;
+  --color-line: #d9cad0;
+  --color-line-soft: #ece4e8;
+  --color-danger: #a23b2c;
+  --color-danger-soft: #fbeceb;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fdf3e1;
+  --color-success: #2f6b45;
+  --color-success-soft: #e6f2ea;
+
+  /* Heights shared by the shell and screens that pin things above the tab bar. */
+  --spacing-tabbar: 4.25rem;
+  --spacing-appbar: 3.5rem;
+
+  --animate-sheet-up: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-screen-in: screen-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    /* No rubber-band reload of the whole app when a list is pulled past its top. */
+    overscroll-behavior-y: none;
+  }
+  body {
+    @apply min-w-80 bg-blush-100 font-sans text-[15px] text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid #e9a5be;
+    outline-offset: 2px;
+  }
+  button,
+  [role='button'] {
+    @apply cursor-pointer select-none;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* The PIN dots shake once when a PIN is wrong. */
+@keyframes pin-shake {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-8px);
+  }
+  40%,
+  60% {
+    transform: translateX(8px);
+  }
+}
+.pin-shake {
+  animation: pin-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes dot-in {
+  from {
+    transform: scale(0.3);
+  }
+}
+.dot-in {
+  animation: dot-in 140ms ease-out;
+}

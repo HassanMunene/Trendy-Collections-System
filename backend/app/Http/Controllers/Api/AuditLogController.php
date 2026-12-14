@@ -24,8 +24,11 @@ class AuditLogController extends Controller
         'staff' => ['staff', 'role'],
         'profile' => ['profile'],
         'suppliers' => ['supplier'],
-        'catalogue' => ['fabric', 'catalogue'],
+        'catalogue' => ['fabric', 'catalogue', 'product', 'product_category'],
         'stock' => ['roll', 'stock_item'],
+        'money' => ['sale', 'expense', 'account_payment', 'day'],
+        'work' => ['order', 'approval', 'sewing'],
+        'customers' => ['customer'],
     ];
 
     public function __invoke(Request $request): AnonymousResourceCollection
@@ -69,7 +72,7 @@ class AuditLogController extends Controller
             $inner->where('action', 'ilike', $like)
                 ->orWhere('entity_type', 'ilike', $like)
                 ->orWhereRaw('details::text ilike ?', [$like])
-                ->orWhereHas('actor', fn (Builder $actor) => $actor->where('name', 'ilike', $like)->orWhere('username', 'ilike', $like));
+                ->orWhereHas('actor', fn (Builder $actor) => $actor->where('name', 'ilike', $like)->orWhere('phone', 'ilike', $like));
         });
     }
 }

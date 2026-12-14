@@ -4,11 +4,11 @@ namespace App\Console\Commands;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Rules\Pin;
 use App\Services\Audit;
 use App\Support\Phone;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 /**
  * Creates the superadmin from the SUPERADMIN_* environment variables.
@@ -17,12 +17,12 @@ use Illuminate\Validation\Rules\Password;
  * the existing account is never modified or duplicated.
  *
  * php artisan trendy:ensure-superadmin
- * php artisan trendy:ensure-superadmin --username=boss --password=secret123 --name=Boss
+ * php artisan trendy:ensure-superadmin --phone=0711000222 --pin=4826 --name=Boss
  */
 class EnsureSuperadmin extends Command
 {
     protected $signature = 'trendy:ensure-superadmin
-        {--name=} {--username=} {--phone=} {--password=}';
+        {--name=} {--phone=} {--pin=}';
 
     protected $description = 'Create the superadmin from SUPERADMIN_* env vars if it does not exist yet';
 
@@ -30,35 +30,31 @@ class EnsureSuperadmin extends Command
     {
         $input = [
             'name' => $this->option('name') ?: config('trendy.superadmin.name'),
-            'username' => $this->option('username') ?: config('trendy.superadmin.username'),
-            'phone' => Phone::normalize($this->option('phone') ?: config('trendy.superadmin.phone')),
-            'password' => $this->option('password') ?: config('trendy.superadmin.password'),
+            'phone' => $this->option('phone') ?: config('trendy.superadmin.phone'),
+            'pin' => (string) ($this->option('pin') ?: config('trendy.superadmin.pin')),
         ];
 
-        if (blank($input['username']) || blank($input['password'])) {
-            $this->info('SUPERADMIN_USERNAME / SUPERADMIN_PASSWORD not set - skipping superadmin creation.');
+        if (blank($input['phone']) || blank($input['pin'])) {
+            $this->info('SUPERADMIN_PHONE / SUPERADMIN_PIN not set - skipping superadmin creation.');
 
             return self::SUCCESS;
         }
 
         $existing = User::where('is_superadmin', true)->first();
         if ($existing) {
-            $this->info("Superadmin '{$existing->username}' already exists - leaving it untouched.");
+            $this->info("Superadmin {$existing->phone} already exists - leaving it untouched.");
 
             return self::SUCCESS;
         }
 
-        if (User::where('username', $input['username'])->exists()) {
-            $this->error("Username '{$input['username']}' is already used by another account; no superadmin was created.");
-
-            return self::FAILURE;
-        }
-
+        $input['phone'] = Phone::normalize($input['phone']);
         $validator = Validator::make($input, [
             'name' => ['required', 'string', 'max:100'],
-            'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[A-Za-z0-9._-]+$/'],
-            'phone' => ['nullable'],
-            'password' => ['required', Password::min(8)],
+            'phone' => ['required', 'unique:users,phone'],
+            'pin' => ['required', 'string', new Pin],
+        ], [
+            'phone.required' => 'SUPERADMIN_PHONE must be a Kenyan mobile number like 0712 345 678.',
+            'phone.unique' => 'SUPERADMIN_PHONE is already used by another account; no superadmin was created.',
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -68,17 +64,20 @@ class EnsureSuperadmin extends Command
             return self::FAILURE;
         }
 
-        $user = new User($input + [
+        $user = new User([
+            'name' => $input['name'],
+            'phone' => $input['phone'],
+            'password' => $input['pin'],
             'role' => Role::Owner->value,
             'active' => true,
-            'must_change_password' => false,
+            'must_change_pin' => false,
         ]);
         $user->is_superadmin = true;
         $user->save();
 
-        Audit::record(null, 'staff.superadmin_created', $user, ['username' => $user->username, 'via' => 'env']);
+        Audit::record(null, 'staff.superadmin_created', $user, ['phone' => $user->phone, 'via' => 'env']);
 
-        $this->info("Superadmin '{$user->username}' created from environment variables.");
+        $this->info("Superadmin {$user->phone} created from environment variables.");
 
         return self::SUCCESS;
     }

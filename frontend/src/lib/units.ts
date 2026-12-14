@@ -99,3 +99,17 @@ export function formatDate(iso: string | null | undefined): string {
 export function plural(n: number, word: string, many = `${word}s`): string {
   return `${n} ${n === 1 ? word : many}`
 }
+
+/** "3 sets", "1 piece", "2 pairs". */
+export function quantityLabel(quantity: number, unit: string): string {
+  const words: Record<string, [string, string]> = {
+    set: ['set', 'sets'],
+    piece: ['piece', 'pieces'],
+    pcs: ['pc', 'pcs'],
+    pair: ['pair', 'pairs'],
+    job: ['job', 'jobs'],
+    m: ['m', 'm'],
+  }
+  const [one, many] = words[unit] ?? [unit, unit]
+  return `${quantity} ${quantity === 1 ? one : many}`
+}

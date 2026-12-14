@@ -20,9 +20,10 @@ return [
 
     // Plus the host serving the current request, so the app also works when a phone opens it by the
     // laptop's IP address (same-origin requests only; the React app and API share one host).
-    'stateful' => array_values(array_filter(array_merge(
-        explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', 'localhost,127.0.0.1')),
-        [Sanctum::currentRequestHost()],
+    // Sanctum::currentRequestHost() returns ",<placeholder>", made to be appended to the
+    // comma-separated list before splitting; as an array item of its own it never matches.
+    'stateful' => array_values(array_filter(explode(',',
+        (string) env('SANCTUM_STATEFUL_DOMAINS', 'localhost,127.0.0.1').Sanctum::currentRequestHost()
     ))),
     /*
     |--------------------------------------------------------------------------

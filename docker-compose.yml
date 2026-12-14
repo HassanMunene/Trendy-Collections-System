@@ -8,7 +8,8 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${APP_PORT:-8080}:80"
+      # Only on this machine: people reach it through Caddy's HTTPS, never plain HTTP on :8080.
+      - "127.0.0.1:${APP_PORT:-8080}:80"
     volumes:
       # Uploaded profile photos live here; without this volume a rebuild starts from an empty folder.
       - trendy_uploads:/app/storage/app/public
@@ -19,11 +20,11 @@ services:
       # Generate once with: cd backend && php artisan key:generate --show
       APP_KEY: "${APP_KEY:?APP_KEY is required - run php artisan key:generate --show in backend}"
       APP_URL: ${APP_URL:-http://localhost:8080}
-      # Bootstrap superadmin, created on first start if absent (see trendy:ensure-superadmin)
+      # Bootstrap superadmin, created on first start if absent (see trendy:ensure-superadmin).
+      # Needed only on a fresh install; once a superadmin exists these are ignored and may be left out.
       SUPERADMIN_NAME: ${SUPERADMIN_NAME:-Super Admin}
-      SUPERADMIN_USERNAME: ${SUPERADMIN_USERNAME:-superadmin}
-      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:?SUPERADMIN_PASSWORD is required - set an 8+ character password}
       SUPERADMIN_PHONE: ${SUPERADMIN_PHONE:-}
+      SUPERADMIN_PIN: ${SUPERADMIN_PIN:-}
       LOG_CHANNEL: stderr
       LOG_LEVEL: warning
       DB_CONNECTION: pgsql

@@ -24,7 +24,7 @@ class SessionController extends Controller
                 RoleCatalog::label($user->role),
                 $user->is_superadmin ? '1' : '0',
                 $user->active ? '1' : '0',
-                $user->must_change_password ? '1' : '0',
+                $user->must_change_pin ? '1' : '0',
                 implode(',', RolePermissions::forRole($user->role)),
             ])),
         ]]);

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'username', 'phone', 'avatar_path', 'role', 'active', 'must_change_password', 'password'])]
+#[Fillable(['name', 'phone', 'avatar_path', 'role', 'active', 'must_change_pin', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -22,8 +22,7 @@ class User extends Authenticatable
     protected $attributes = [
         'is_superadmin' => false,
         'active' => true,
-        'must_change_password' => false,
-        'phone' => null,
+        'must_change_pin' => false,
         'avatar_path' => null,
         'last_login_at' => null,
     ];
@@ -33,7 +32,7 @@ class User extends Authenticatable
         return [
             'is_superadmin' => 'boolean',
             'active' => 'boolean',
-            'must_change_password' => 'boolean',
+            'must_change_pin' => 'boolean',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];

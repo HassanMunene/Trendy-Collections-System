@@ -17,19 +17,19 @@ class AuditLogTest extends TestCase
     public function test_owner_reads_the_audit_trail_newest_first(): void
     {
         $owner = $this->userWith(Role::Owner);
-        $cashier = $this->userWith(Role::Cashier, ['username' => 'amina']);
+        $cashier = $this->userWith(Role::Cashier, ['phone' => '254712345678']);
 
-        Audit::record($owner, 'staff.created', $cashier, ['username' => 'amina', 'role' => 'cashier']);
+        Audit::record($owner, 'staff.created', $cashier, ['phone' => '254712345678', 'role' => 'cashier']);
         Audit::record($cashier, 'auth.login', $cashier);
 
         $this->spa()->actingAs($owner)->getJson('/api/audit-events')
             ->assertOk()
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('data.0.action', 'auth.login')
-            ->assertJsonPath('data.0.actor.username', 'amina')
+            ->assertJsonPath('data.0.actor.phone', '254712345678')
             ->assertJsonPath('data.0.actor.role', 'cashier')
             ->assertJsonPath('data.1.action', 'staff.created')
-            ->assertJsonPath('data.1.details.username', 'amina')
+            ->assertJsonPath('data.1.details.phone', '254712345678')
             ->assertJsonPath('data.1.entity_type', 'users');
     }
 
@@ -49,7 +49,7 @@ class AuditLogTest extends TestCase
         $owner = $this->userWith(Role::Owner);
         $cashier = $this->userWith(Role::Cashier, ['name' => 'Amina Yusuf']);
 
-        Audit::record($owner, 'staff.created', $cashier, ['username' => 'amina']);
+        Audit::record($owner, 'staff.created', $cashier, ['phone' => $cashier->phone]);
         Audit::record($owner, 'supplier.created', 'suppliers', ['name' => 'Mama Njeri Textiles'], 5);
         Audit::record($cashier, 'roll.received', 'rolls', ['tag' => 'R00031'], 31);
         Audit::record($owner, 'auth.login', $owner);

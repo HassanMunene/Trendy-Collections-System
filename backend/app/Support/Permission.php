@@ -110,7 +110,7 @@ final class Permission
         ],
         self::MANAGE_STAFF => [
             'label' => 'Manage users & roles',
-            'description' => 'Create accounts, set roles, reset passwords, switch accounts off and change these permissions.',
+            'description' => 'Create accounts, set roles, reset PINs, switch accounts off and change these permissions.',
             'assignable' => false,
         ],
         self::VIEW_AUDIT => [

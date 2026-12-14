@@ -25,16 +25,4 @@ export function productName(category: string, colour?: string, variant = ''): st
   return details.length ? `${category} – ${details.join(' · ')}` : category
 }
 
-/** "3 sets", "1 piece", "2 pairs". */
-export function quantityLabel(quantity: number, unit: string): string {
-  const words: Record<string, [string, string]> = {
-    set: ['set', 'sets'],
-    piece: ['piece', 'pieces'],
-    pcs: ['pc', 'pcs'],
-    pair: ['pair', 'pairs'],
-    job: ['job', 'jobs'],
-    m: ['m', 'm'],
-  }
-  const [one, many] = words[unit] ?? [unit, unit]
-  return `${quantity} ${quantity === 1 ? one : many}`
-}
+export { quantityLabel } from './units'

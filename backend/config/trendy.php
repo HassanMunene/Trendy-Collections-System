@@ -9,16 +9,15 @@ return [
     |
     | The superadmin that is created automatically on deploy. docker/entrypoint.sh
     | runs `php artisan trendy:ensure-superadmin` on every start, so a fresh
-    | database is never left without an oversight account. Leave the username or
-    | password empty to skip automatic creation.
+    | database is never left without an oversight account. The superadmin signs in
+    | with this phone number and 4-digit PIN. Leave either empty to skip it.
     |
     */
 
     'superadmin' => [
         'name' => env('SUPERADMIN_NAME', 'Super Admin'),
-        'username' => env('SUPERADMIN_USERNAME'),
         'phone' => env('SUPERADMIN_PHONE'),
-        'password' => env('SUPERADMIN_PASSWORD'),
+        'pin' => env('SUPERADMIN_PIN'),
     ],
 
 ];

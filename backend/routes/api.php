@@ -31,25 +31,26 @@ use Illuminate\Support\Facades\Route;
 
 // All routes are prefixed with /api. The React app first calls GET /sanctum/csrf-cookie.
 
+// Per-device cap; wrong PINs are also counted per phone number in AuthController::login.
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/session/permissions', [SessionController::class, 'permissions']);
-    Route::post('/me/password', [AuthController::class, 'changePassword']);
+    Route::post('/me/pin', [AuthController::class, 'changePin']);
     Route::patch('/me', [ProfileController::class, 'update']);
     Route::post('/me/avatar', [ProfileController::class, 'updateAvatar']);
     Route::delete('/me/avatar', [ProfileController::class, 'destroyAvatar']);
 
-    // Everything below is blocked until a temporary password has been changed.
-    Route::middleware('password.changed')->group(function () {
+    // Everything below is blocked until a temporary PIN has been changed.
+    Route::middleware('pin.changed')->group(function () {
         Route::get('/dashboard', DashboardController::class);
 
         Route::get('/staff', [StaffController::class, 'index']);
         Route::post('/staff', [StaffController::class, 'store']);
         Route::patch('/staff/{staff}', [StaffController::class, 'update']);
-        Route::post('/staff/{staff}/reset-password', [StaffController::class, 'resetPassword']);
+        Route::post('/staff/{staff}/reset-pin', [StaffController::class, 'resetPin']);
         Route::post('/staff/{staff}/active', [StaffController::class, 'setActive']);
 
         Route::get('/audit-events', AuditLogController::class);

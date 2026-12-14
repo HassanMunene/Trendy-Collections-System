@@ -54,6 +54,10 @@ cd frontend && npm test && npm run lint && npm run build
 
 Who can do what is defined in `backend/app/Providers/AppServiceProvider.php` (gates) and mirrored in the `permissions` the API sends to the app.
 
+## Live server and backups
+
+How it runs on the VPS, where the nightly backups go (Google Drive) and how to restore one: `docs/DEPLOY.md`.
+
 ## Roadmap
 
 Re-ordered on 22 Nov 2026 after reading the shop's sales book (`docs/08-SALES-BOOK-FINDINGS.md`): about 95% of sales are ready-made goods over the counter.

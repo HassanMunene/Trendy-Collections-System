@@ -44,11 +44,13 @@ export function AppShell() {
 }
 
 function TabBar({ tabs, pathname }: { tabs: Section[]; pathname: string }) {
+  // Screens reached from More (Customers, Reports…) keep More lit, so you know where you are.
+  const current = tabs.find((t) => t.key !== 'more' && isInSection(t, pathname))
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-white pb-[env(safe-area-inset-bottom)]">
       <div className="grid h-tabbar items-stretch" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((tab) => {
-          const active = isInSection(tab, pathname)
+          const active = current ? tab === current : tab.key === 'more'
           const Icon = tab.icon
           if (tab.key === 'sell') {
             return (

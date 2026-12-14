@@ -9,8 +9,10 @@ describe('appLink', () => {
 
   it('sends screens not rebuilt yet to their section', () => {
     expect(appLink('/orders?order=3')).toBe('/workroom')
-    expect(appLink('/approvals?approval=9')).toBe('/customers')
-    expect(appLink('/products?show=low')).toBe('/stock')
+    expect(appLink('/approvals?approval=9')).toBe('/customers/approvals/9')
+    expect(appLink('/approvals')).toBe('/customers?tab=approvals')
+    expect(appLink('/products?show=low')).toBe('/stock?show=low')
+    expect(appLink('/rolls?low=1')).toBe('/stock?tab=fabric&show=low')
     expect(appLink('/something-else')).toBe('/')
   })
 })

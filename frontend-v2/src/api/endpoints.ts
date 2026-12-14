@@ -31,6 +31,7 @@ import type {
     Roll,
     StaffUser,
     StockItem,
+    StockItemMovement,
     Supplier,
     Term,
 } from './types'
@@ -116,6 +117,8 @@ export const api = {
     stockItems: (params: Record<string, string | number | undefined> = {}) =>
         http.get<Paginated<StockItem>>('/stock-items', { params }).then((r) => r.data),
     receiveStockItem: (body: Record<string, unknown>) => unwrap<StockItem>(http.post('/stock-items', body)),
+    stockItem: (id: number) =>
+        http.get<{ data: StockItem; movements: StockItemMovement[] }>(`/stock-items/${id}`).then((r) => r.data),
 
     restockItem: (id: number, body: { quantity: number; note?: string }) => unwrap<StockItem>(http.post(`/stock-items/${id}/receipts`, body)),
     countItem: (id: number, body: { counted: number; reason: string }) => unwrap<StockItem>(http.post(`/stock-items/${id}/adjustments`, body)),

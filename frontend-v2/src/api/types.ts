@@ -626,3 +626,14 @@ export interface Report {
     lines_without_cost: number
   }
 }
+
+/** One change to a product's or supply's count, newest first. */
+export interface StockItemMovement {
+  id: number
+  kind: string
+  change_qty: number
+  balance_after: number
+  note: string
+  actor?: { id: number; name: string }
+  created_at: string | null
+}

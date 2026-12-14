@@ -92,7 +92,7 @@ export function Stepper({ value, min, max, onChange, label }: { value: number; m
 const SWATCHES: Record<string, string> = {
   white: '#ffffff', cream: '#f3e9d2', ivory: '#fffbef', beige: '#e3d3b4', grey: '#9a9a9a', gray: '#9a9a9a',
   silver: '#c9c9cf', brown: '#7b5236', gold: '#c9a24a', maroon: '#6d1a2c', red: '#c0392b', pink: '#e79ab6',
-  purple: '#7d4a8c', blue: '#3c6fb6', navy: '#1f2f56', green: '#4f8a55', black: '#1d1d1d', teal: '#2c8c8c',
+  purple: '#7d4a8c', yellow: '#e8c547', orange: '#e08a3c', mustard: '#c9a227', peach: '#f2c4a5', lilac: '#c8a2c8', blue: '#3c6fb6', navy: '#1f2f56', green: '#4f8a55', black: '#1d1d1d', teal: '#2c8c8c',
 }
 
 /** A fabric's colour as a round tile, for the leading slot of a row. */
@@ -104,5 +104,25 @@ export function Swatch({ name, size = 44 }: { name?: string; size?: number }) {
       className="inline-block shrink-0 rounded-full border border-black/10"
       style={{ width: size, height: size, background: key ? SWATCHES[key] : name ? '#d9cdd2' : '#e5dde1' }}
     />
+  )
+}
+
+/** Two to four views of one screen, like iOS's segmented control. */
+export function Segmented<K extends string>({ options, value, onChange, label }: { options: { key: K; label: ReactNode }[]; value: K; onChange: (key: K) => void; label: string }) {
+  return (
+    <div role="tablist" aria-label={label} className="flex rounded-2xl bg-blush-100 p-1">
+      {options.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          role="tab"
+          aria-selected={o.key === value}
+          onClick={() => onChange(o.key)}
+          className={cx('min-h-10 flex-1 rounded-xl px-3 text-[15px] font-semibold transition', o.key === value ? 'bg-white text-plum shadow-sm' : 'text-ink-muted active:bg-blush-200')}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   )
 }

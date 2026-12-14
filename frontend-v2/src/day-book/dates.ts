@@ -1,6 +1,9 @@
 /** The shop's calendar day, in Nairobi, as 2026-12-14. */
 export const todayInNairobi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date())
 
+/** The shop day (YYYY-MM-DD in Nairobi) a moment falls on. */
+export const nairobiDate = (iso: string | null | undefined) => (iso ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date(iso)) : undefined)
+
 export function shiftDate(date: string, days: number): string {
   const d = new Date(`${date}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() + days)

@@ -14,13 +14,20 @@ export function appLink(link: string): string {
     }
     case '/orders':
       return '/workroom'
-    case '/approvals':
+    case '/approvals': {
+      const id = params.get('approval')
+      return id ? `/customers/approvals/${encodeURIComponent(id)}` : '/customers?tab=approvals'
+    }
     case '/customers':
-      return '/customers'
-    case '/products':
+      return params.get('owing') ? '/customers?show=owing' : '/customers'
+    case '/products': {
+      const show = params.get('show')
+      return show === 'low' || show === 'out' ? `/stock?show=${show}` : '/stock'
+    }
     case '/rolls':
+      return params.get('low') ? '/stock?tab=fabric&show=low' : '/stock?tab=fabric'
     case '/fabrics':
-      return '/stock'
+      return '/stock?tab=fabric'
     default:
       return '/'
   }

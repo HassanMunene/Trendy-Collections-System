@@ -21,10 +21,17 @@ import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppSellRouteImport } from './routes/_app/sell'
 import { Route as AppStockRouteImport } from './routes/_app/stock'
 import { Route as AppWorkroomRouteImport } from './routes/_app/workroom'
+import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers.$customerId'
+import { Route as AppCustomersSendOutRouteImport } from './routes/_app/customers.send-out'
 import { Route as AppSettingsAuditRouteImport } from './routes/_app/settings/audit'
 import { Route as AppSettingsStaffRouteImport } from './routes/_app/settings/staff'
 import { Route as AppSettingsSuppliersRouteImport } from './routes/_app/settings/suppliers'
+import { Route as AppStockReceiveRouteImport } from './routes/_app/stock.receive'
+import { Route as AppCustomersApprovalsApprovalIdRouteImport } from './routes/_app/customers.approvals.$approvalId'
 import { Route as AppDayBookSalesSaleIdRouteImport } from './routes/_app/day-book.sales.$saleId'
+import { Route as AppStockFabricsFabricIdRouteImport } from './routes/_app/stock.fabrics.$fabricId'
+import { Route as AppStockItemsItemIdRouteImport } from './routes/_app/stock.items.$itemId'
+import { Route as AppStockRollsRollIdRouteImport } from './routes/_app/stock.rolls.$rollId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -85,6 +92,16 @@ const AppWorkroomRoute = AppWorkroomRouteImport.update({
   path: '/workroom',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCustomersCustomerIdRoute = AppCustomersCustomerIdRouteImport.update({
+  id: '/$customerId',
+  path: '/$customerId',
+  getParentRoute: () => AppCustomersRoute,
+} as any)
+const AppCustomersSendOutRoute = AppCustomersSendOutRouteImport.update({
+  id: '/send-out',
+  path: '/send-out',
+  getParentRoute: () => AppCustomersRoute,
+} as any)
 const AppSettingsAuditRoute = AppSettingsAuditRouteImport.update({
   id: '/settings/audit',
   path: '/settings/audit',
@@ -100,10 +117,36 @@ const AppSettingsSuppliersRoute = AppSettingsSuppliersRouteImport.update({
   path: '/settings/suppliers',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStockReceiveRoute = AppStockReceiveRouteImport.update({
+  id: '/receive',
+  path: '/receive',
+  getParentRoute: () => AppStockRoute,
+} as any)
+const AppCustomersApprovalsApprovalIdRoute =
+  AppCustomersApprovalsApprovalIdRouteImport.update({
+    id: '/approvals/$approvalId',
+    path: '/approvals/$approvalId',
+    getParentRoute: () => AppCustomersRoute,
+  } as any)
 const AppDayBookSalesSaleIdRoute = AppDayBookSalesSaleIdRouteImport.update({
   id: '/sales/$saleId',
   path: '/sales/$saleId',
   getParentRoute: () => AppDayBookRoute,
+} as any)
+const AppStockFabricsFabricIdRoute = AppStockFabricsFabricIdRouteImport.update({
+  id: '/fabrics/$fabricId',
+  path: '/fabrics/$fabricId',
+  getParentRoute: () => AppStockRoute,
+} as any)
+const AppStockItemsItemIdRoute = AppStockItemsItemIdRouteImport.update({
+  id: '/items/$itemId',
+  path: '/items/$itemId',
+  getParentRoute: () => AppStockRoute,
+} as any)
+const AppStockRollsRollIdRoute = AppStockRollsRollIdRouteImport.update({
+  id: '/rolls/$rollId',
+  path: '/rolls/$rollId',
+  getParentRoute: () => AppStockRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -111,34 +154,48 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/set-pin': typeof SetPinRoute
   '/account': typeof AppAccountRoute
-  '/customers': typeof AppCustomersRoute
+  '/customers': typeof AppCustomersRouteWithChildren
   '/day-book': typeof AppDayBookRouteWithChildren
   '/more': typeof AppMoreRoute
   '/reports': typeof AppReportsRoute
   '/sell': typeof AppSellRoute
-  '/stock': typeof AppStockRoute
+  '/stock': typeof AppStockRouteWithChildren
   '/workroom': typeof AppWorkroomRoute
+  '/customers/$customerId': typeof AppCustomersCustomerIdRoute
+  '/customers/send-out': typeof AppCustomersSendOutRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/staff': typeof AppSettingsStaffRoute
   '/settings/suppliers': typeof AppSettingsSuppliersRoute
+  '/stock/receive': typeof AppStockReceiveRoute
+  '/customers/approvals/$approvalId': typeof AppCustomersApprovalsApprovalIdRoute
   '/day-book/sales/$saleId': typeof AppDayBookSalesSaleIdRoute
+  '/stock/fabrics/$fabricId': typeof AppStockFabricsFabricIdRoute
+  '/stock/items/$itemId': typeof AppStockItemsItemIdRoute
+  '/stock/rolls/$rollId': typeof AppStockRollsRollIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/set-pin': typeof SetPinRoute
   '/account': typeof AppAccountRoute
-  '/customers': typeof AppCustomersRoute
+  '/customers': typeof AppCustomersRouteWithChildren
   '/day-book': typeof AppDayBookRouteWithChildren
   '/more': typeof AppMoreRoute
   '/reports': typeof AppReportsRoute
   '/sell': typeof AppSellRoute
-  '/stock': typeof AppStockRoute
+  '/stock': typeof AppStockRouteWithChildren
   '/workroom': typeof AppWorkroomRoute
   '/': typeof AppIndexRoute
+  '/customers/$customerId': typeof AppCustomersCustomerIdRoute
+  '/customers/send-out': typeof AppCustomersSendOutRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/staff': typeof AppSettingsStaffRoute
   '/settings/suppliers': typeof AppSettingsSuppliersRoute
+  '/stock/receive': typeof AppStockReceiveRoute
+  '/customers/approvals/$approvalId': typeof AppCustomersApprovalsApprovalIdRoute
   '/day-book/sales/$saleId': typeof AppDayBookSalesSaleIdRoute
+  '/stock/fabrics/$fabricId': typeof AppStockFabricsFabricIdRoute
+  '/stock/items/$itemId': typeof AppStockItemsItemIdRoute
+  '/stock/rolls/$rollId': typeof AppStockRollsRollIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -146,18 +203,25 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/set-pin': typeof SetPinRoute
   '/_app/account': typeof AppAccountRoute
-  '/_app/customers': typeof AppCustomersRoute
+  '/_app/customers': typeof AppCustomersRouteWithChildren
   '/_app/day-book': typeof AppDayBookRouteWithChildren
   '/_app/more': typeof AppMoreRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/sell': typeof AppSellRoute
-  '/_app/stock': typeof AppStockRoute
+  '/_app/stock': typeof AppStockRouteWithChildren
   '/_app/workroom': typeof AppWorkroomRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
+  '/_app/customers/send-out': typeof AppCustomersSendOutRoute
   '/_app/settings/audit': typeof AppSettingsAuditRoute
   '/_app/settings/staff': typeof AppSettingsStaffRoute
   '/_app/settings/suppliers': typeof AppSettingsSuppliersRoute
+  '/_app/stock/receive': typeof AppStockReceiveRoute
+  '/_app/customers/approvals/$approvalId': typeof AppCustomersApprovalsApprovalIdRoute
   '/_app/day-book/sales/$saleId': typeof AppDayBookSalesSaleIdRoute
+  '/_app/stock/fabrics/$fabricId': typeof AppStockFabricsFabricIdRoute
+  '/_app/stock/items/$itemId': typeof AppStockItemsItemIdRoute
+  '/_app/stock/rolls/$rollId': typeof AppStockRollsRollIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -173,10 +237,17 @@ export interface FileRouteTypes {
     | '/sell'
     | '/stock'
     | '/workroom'
+    | '/customers/$customerId'
+    | '/customers/send-out'
     | '/settings/audit'
     | '/settings/staff'
     | '/settings/suppliers'
+    | '/stock/receive'
+    | '/customers/approvals/$approvalId'
     | '/day-book/sales/$saleId'
+    | '/stock/fabrics/$fabricId'
+    | '/stock/items/$itemId'
+    | '/stock/rolls/$rollId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -190,10 +261,17 @@ export interface FileRouteTypes {
     | '/stock'
     | '/workroom'
     | '/'
+    | '/customers/$customerId'
+    | '/customers/send-out'
     | '/settings/audit'
     | '/settings/staff'
     | '/settings/suppliers'
+    | '/stock/receive'
+    | '/customers/approvals/$approvalId'
     | '/day-book/sales/$saleId'
+    | '/stock/fabrics/$fabricId'
+    | '/stock/items/$itemId'
+    | '/stock/rolls/$rollId'
   id:
     | '__root__'
     | '/_app'
@@ -208,10 +286,17 @@ export interface FileRouteTypes {
     | '/_app/stock'
     | '/_app/workroom'
     | '/_app/'
+    | '/_app/customers/$customerId'
+    | '/_app/customers/send-out'
     | '/_app/settings/audit'
     | '/_app/settings/staff'
     | '/_app/settings/suppliers'
+    | '/_app/stock/receive'
+    | '/_app/customers/approvals/$approvalId'
     | '/_app/day-book/sales/$saleId'
+    | '/_app/stock/fabrics/$fabricId'
+    | '/_app/stock/items/$itemId'
+    | '/_app/stock/rolls/$rollId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -306,6 +391,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWorkroomRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/customers/$customerId': {
+      id: '/_app/customers/$customerId'
+      path: '/$customerId'
+      fullPath: '/customers/$customerId'
+      preLoaderRoute: typeof AppCustomersCustomerIdRouteImport
+      parentRoute: typeof AppCustomersRoute
+    }
+    '/_app/customers/send-out': {
+      id: '/_app/customers/send-out'
+      path: '/send-out'
+      fullPath: '/customers/send-out'
+      preLoaderRoute: typeof AppCustomersSendOutRouteImport
+      parentRoute: typeof AppCustomersRoute
+    }
     '/_app/settings/audit': {
       id: '/_app/settings/audit'
       path: '/settings/audit'
@@ -327,6 +426,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsSuppliersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/stock/receive': {
+      id: '/_app/stock/receive'
+      path: '/receive'
+      fullPath: '/stock/receive'
+      preLoaderRoute: typeof AppStockReceiveRouteImport
+      parentRoute: typeof AppStockRoute
+    }
+    '/_app/customers/approvals/$approvalId': {
+      id: '/_app/customers/approvals/$approvalId'
+      path: '/approvals/$approvalId'
+      fullPath: '/customers/approvals/$approvalId'
+      preLoaderRoute: typeof AppCustomersApprovalsApprovalIdRouteImport
+      parentRoute: typeof AppCustomersRoute
+    }
     '/_app/day-book/sales/$saleId': {
       id: '/_app/day-book/sales/$saleId'
       path: '/sales/$saleId'
@@ -334,8 +447,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDayBookSalesSaleIdRouteImport
       parentRoute: typeof AppDayBookRoute
     }
+    '/_app/stock/fabrics/$fabricId': {
+      id: '/_app/stock/fabrics/$fabricId'
+      path: '/fabrics/$fabricId'
+      fullPath: '/stock/fabrics/$fabricId'
+      preLoaderRoute: typeof AppStockFabricsFabricIdRouteImport
+      parentRoute: typeof AppStockRoute
+    }
+    '/_app/stock/items/$itemId': {
+      id: '/_app/stock/items/$itemId'
+      path: '/items/$itemId'
+      fullPath: '/stock/items/$itemId'
+      preLoaderRoute: typeof AppStockItemsItemIdRouteImport
+      parentRoute: typeof AppStockRoute
+    }
+    '/_app/stock/rolls/$rollId': {
+      id: '/_app/stock/rolls/$rollId'
+      path: '/rolls/$rollId'
+      fullPath: '/stock/rolls/$rollId'
+      preLoaderRoute: typeof AppStockRollsRollIdRouteImport
+      parentRoute: typeof AppStockRoute
+    }
   }
 }
+
+interface AppCustomersRouteChildren {
+  AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
+  AppCustomersSendOutRoute: typeof AppCustomersSendOutRoute
+  AppCustomersApprovalsApprovalIdRoute: typeof AppCustomersApprovalsApprovalIdRoute
+}
+
+const AppCustomersRouteChildren: AppCustomersRouteChildren = {
+  AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
+  AppCustomersSendOutRoute: AppCustomersSendOutRoute,
+  AppCustomersApprovalsApprovalIdRoute: AppCustomersApprovalsApprovalIdRoute,
+}
+
+const AppCustomersRouteWithChildren = AppCustomersRoute._addFileChildren(
+  AppCustomersRouteChildren,
+)
 
 interface AppDayBookRouteChildren {
   AppDayBookSalesSaleIdRoute: typeof AppDayBookSalesSaleIdRoute
@@ -349,14 +499,32 @@ const AppDayBookRouteWithChildren = AppDayBookRoute._addFileChildren(
   AppDayBookRouteChildren,
 )
 
+interface AppStockRouteChildren {
+  AppStockReceiveRoute: typeof AppStockReceiveRoute
+  AppStockFabricsFabricIdRoute: typeof AppStockFabricsFabricIdRoute
+  AppStockItemsItemIdRoute: typeof AppStockItemsItemIdRoute
+  AppStockRollsRollIdRoute: typeof AppStockRollsRollIdRoute
+}
+
+const AppStockRouteChildren: AppStockRouteChildren = {
+  AppStockReceiveRoute: AppStockReceiveRoute,
+  AppStockFabricsFabricIdRoute: AppStockFabricsFabricIdRoute,
+  AppStockItemsItemIdRoute: AppStockItemsItemIdRoute,
+  AppStockRollsRollIdRoute: AppStockRollsRollIdRoute,
+}
+
+const AppStockRouteWithChildren = AppStockRoute._addFileChildren(
+  AppStockRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
-  AppCustomersRoute: typeof AppCustomersRoute
+  AppCustomersRoute: typeof AppCustomersRouteWithChildren
   AppDayBookRoute: typeof AppDayBookRouteWithChildren
   AppMoreRoute: typeof AppMoreRoute
   AppReportsRoute: typeof AppReportsRoute
   AppSellRoute: typeof AppSellRoute
-  AppStockRoute: typeof AppStockRoute
+  AppStockRoute: typeof AppStockRouteWithChildren
   AppWorkroomRoute: typeof AppWorkroomRoute
   AppIndexRoute: typeof AppIndexRoute
   AppSettingsAuditRoute: typeof AppSettingsAuditRoute
@@ -366,12 +534,12 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
-  AppCustomersRoute: AppCustomersRoute,
+  AppCustomersRoute: AppCustomersRouteWithChildren,
   AppDayBookRoute: AppDayBookRouteWithChildren,
   AppMoreRoute: AppMoreRoute,
   AppReportsRoute: AppReportsRoute,
   AppSellRoute: AppSellRoute,
-  AppStockRoute: AppStockRoute,
+  AppStockRoute: AppStockRouteWithChildren,
   AppWorkroomRoute: AppWorkroomRoute,
   AppIndexRoute: AppIndexRoute,
   AppSettingsAuditRoute: AppSettingsAuditRoute,

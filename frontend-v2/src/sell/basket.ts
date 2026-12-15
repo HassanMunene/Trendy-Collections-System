@@ -44,6 +44,39 @@ export const basket = {
   setWalkInName(walkInName: string) {
     set({ ...state, walkInName })
   },
+  /** One more of a product at the asking price; starts a line if it is not in the sale yet. */
+  addOne(product: StockItem) {
+    const ask = product.price_cents ?? 0
+    const line = state.lines.find((l) => l.kind === 'product' && l.product.id === product.id)
+    if (line && line.kind === 'product') {
+      set({
+        ...state,
+        lines: state.lines.map((l) => (l.key === line.key ? { ...line, quantity: line.quantity + 1, amountCents: line.amountCents + ask } : l)),
+      })
+    } else {
+      set({ ...state, lines: [...state.lines, { key: newLineKey(), kind: 'product', product, quantity: 1, amountCents: ask }] })
+    }
+  },
+  /** One less of a product at the asking price; removes the line at zero. */
+  removeOne(product: StockItem) {
+    const ask = product.price_cents ?? 0
+    const line = state.lines.find((l) => l.kind === 'product' && l.product.id === product.id)
+    if (!line || line.kind !== 'product') return
+    if (line.quantity <= 1) {
+      set({ ...state, lines: state.lines.filter((l) => l.key !== line.key) })
+    } else {
+      set({
+        ...state,
+        lines: state.lines.map((l) => (l.key === line.key ? { ...line, quantity: line.quantity - 1, amountCents: Math.max(0, line.amountCents - ask) } : l)),
+      })
+    }
+  },
+  /** Removes the last cut taken from a roll; other rolls and products stay. */
+  removeLastFabric(roll: Roll) {
+    const line = [...state.lines].reverse().find((l) => l.kind === 'fabric' && l.roll.id === roll.id)
+    if (!line) return
+    set({ ...state, lines: state.lines.filter((l) => l.key !== line.key) })
+  },
   clear() {
     set(EMPTY)
   },
@@ -65,7 +98,16 @@ export function quantitiesInBasket(lines: BasketLine[]): Map<number, number> {
   return m
 }
 
-export const lineTitle = (l: BasketLine) => (l.kind === 'product' ? l.product.name : (l.roll.fabric?.display_name ?? `Roll ${l.roll.tag}`))
+/** Centimetres of each roll already in the basket, so the list shows what is really left. */
+export function metresInBasket(lines: BasketLine[]): Map<number, number> {
+  const m = new Map<number, number>()
+  for (const l of lines) if (l.kind === 'fabric') m.set(l.roll.id, (m.get(l.roll.id) ?? 0) + l.lengthCm)
+  return m
+}
+
+export const rollTitle = (roll: Roll) => roll.fabric?.display_name ?? `Roll ${roll.tag}`
+
+export const lineTitle = (l: BasketLine) => (l.kind === 'product' ? l.product.name : rollTitle(l.roll))
 
 export const productTitle = (p: StockItem) => [p.colour?.name, p.variant].filter(Boolean).join(' · ') || p.name
 

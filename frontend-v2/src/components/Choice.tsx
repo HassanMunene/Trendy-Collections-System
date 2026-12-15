@@ -40,15 +40,16 @@ export function ChoiceGrid<K extends string>({
   )
 }
 
-/** A filter chip: categories on Sell, what an expense was for. */
-export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+/** A filter chip: categories on Sell, what an expense was for. `compact` makes it shorter so more fit in one row. */
+export function Chip({ active, onClick, compact = false, children }: { active: boolean; onClick: () => void; compact?: boolean; children: ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
       className={cx(
-        'inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-[14px] font-semibold whitespace-nowrap transition',
+        'inline-flex shrink-0 items-center rounded-full border font-semibold whitespace-nowrap transition',
+        compact ? 'min-h-9 px-3 text-[13px]' : 'min-h-10 px-4 text-[14px]',
         active ? 'border-rose bg-rose text-white' : 'border-line bg-white text-plum active:bg-blush-100',
       )}
     >

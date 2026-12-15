@@ -117,7 +117,23 @@ export function ProductLineSheet({
 }
 
 /** Metres cut from a roll, and the price agreed. */
-export function FabricLineSheet({ roll, line, onSave, onRemove, onClose }: { roll: Roll; line?: FabricLine; onSave: (l: BasketLine) => void; onRemove?: () => void; onClose: () => void }) {
+export function FabricLineSheet({
+  roll,
+  line,
+  availableCm,
+  onSave,
+  onRemove,
+  onClose,
+}: {
+  roll: Roll
+  line?: FabricLine
+  /** Metres on the roll that this line may use: what is left, plus what this line already holds. */
+  availableCm?: number
+  onSave: (l: BasketLine) => void
+  onRemove?: () => void
+  onClose: () => void
+}) {
+  const leftCm = availableCm ?? roll.balance_cm
   const [metres, setMetres] = useState(line ? cmToMetreInput(line.lengthCm) : '')
   const [amount, setAmount] = useState(line ? String(line.amountCents / 100) : '')
   const [touched, setTouched] = useState(Boolean(line))
@@ -132,7 +148,7 @@ export function FabricLineSheet({ roll, line, onSave, onRemove, onClose }: { rol
     const next: Record<string, string> = {}
     const cents = shown.trim() === '' ? null : shillingsToCents(shown)
     if (cm === null || cm <= 0) next.metres = 'Enter the length, e.g. 2.5'
-    else if (cm > roll.balance_cm) next.metres = `Roll ${roll.tag} only has ${formatMetres(roll.balance_cm)}.`
+    else if (cm > leftCm) next.metres = `Roll ${roll.tag} only has ${formatMetres(leftCm)}.`
     if (cents === null) next.amount = 'Enter the agreed amount.'
     setErrors(next)
     if (Object.keys(next).length || cm === null || cents === null) return
@@ -143,7 +159,7 @@ export function FabricLineSheet({ roll, line, onSave, onRemove, onClose }: { rol
     <Sheet
       onClose={onClose}
       title={roll.fabric?.display_name ?? `Roll ${roll.tag}`}
-      description={`Roll ${roll.tag} · ${formatMetres(roll.balance_cm)} left`}
+      description={`Roll ${roll.tag} · ${formatMetres(leftCm)} left`}
       footer={
         <div className="flex gap-2">
           {onRemove && (
@@ -164,7 +180,7 @@ export function FabricLineSheet({ roll, line, onSave, onRemove, onClose }: { rol
         <Field
           label="Agreed amount"
           error={errors.amount}
-          hint={perMetre === null ? 'No price per metre set for this fabric.' : `Asking ${formatKes(perMetre)} per metre${asking !== null ? ` = ${formatKes(asking)}` : ''}.`}
+          hint={perMetre === null ? 'No price per metre is set. Type the amount agreed.' : `Asking ${formatKes(perMetre)} per metre${asking !== null ? ` = ${formatKes(asking)}` : ''}.`}
         >
           {(a) => (
             <UnitInput

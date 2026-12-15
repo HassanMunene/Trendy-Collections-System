@@ -5,7 +5,7 @@ Stock, orders, workroom and payments for a Kenyan curtain shop. Phone-first web 
 | Folder | What it is |
 |---|---|
 | `backend/` | Laravel 13 API (PHP 8.5, PostgreSQL 16). All business rules live here. |
-| `frontend/` | React 19 + TypeScript + Vite + Tailwind. Talks to the API at `/api`. |
+| `frontend-v2/` | React 19 + TypeScript + Vite + Tailwind. Phone-first; uses a side rail on wide screens. Talks to the API at `/api`. |
 | `docs/` | Planning pack: blueprint, workflows, data model, screens, questions for Mum. |
 | `legacy/` | The old SQLite pilot, kept for reference only. Do not run it for real work. |
 
@@ -26,13 +26,13 @@ php artisan migrate --seed    # tables + starting lists of colours, materials, e
 php artisan trendy:create-owner              # your account: name, phone number, 4-digit PIN
 php artisan serve --host=127.0.0.1 --port=8010
 
-# 3. App on http://localhost:5180 (new terminal)
-cd frontend
+# 3. App on http://localhost:5181 (new terminal)
+cd frontend-v2
 npm install
 npm run dev
 ```
 
-**On a phone (same Wi-Fi):** open `http://<laptop-ip>:5180`. Find the IP with `hostname -I`.
+**On a phone (same Wi-Fi):** open `http://<laptop-ip>:5181`. Find the IP with `hostname -I`.
 In Chrome choose *Add to Home screen* so it opens like an app.
 
 The superadmin (oversight) account is created with `php artisan trendy:create-owner --superadmin`.
@@ -41,7 +41,7 @@ The superadmin (oversight) account is created with `php artisan trendy:create-ow
 
 ```bash
 cd backend && php artisan test        # uses the trendy_test database
-cd frontend && npm test && npm run lint && npm run build
+cd frontend-v2 && npm test && npm run lint && npm run build
 ```
 
 ## Rules the code enforces
